@@ -262,7 +262,7 @@ public class SideQuest005 implements ISideQuest {
             return false;
         }
         int terrain = map[ty][tx];
-        return terrain != MapGenerator.LAKE && terrain != MapGenerator.LAVA
+        return terrain != MapGenerator.LAKE && terrain != MapGenerator.SCENIC_POND && terrain != MapGenerator.LAVA
                 && terrain != MapGenerator.RIVER;
     }
 }

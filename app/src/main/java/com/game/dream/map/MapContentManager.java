@@ -120,7 +120,7 @@ public class MapContentManager {
                     }
                 } else if (mapId > 1000 && mapId < 2000) {
                     // 普通大地图: 不能在水/岩浆/村庄建筑/河流/山脉/城墙上生成
-                    canSpawn = (terrain != MapGenerator.LAKE && terrain != MapGenerator.LAVA
+                    canSpawn = (terrain != MapGenerator.LAKE && terrain != MapGenerator.SCENIC_POND && terrain != MapGenerator.LAVA
                             && terrain != MapGenerator.VILLAGE_CAN_PASS && terrain != MapGenerator.VILLAGE_NO_PASS
                             && terrain != MapGenerator.RIVER && terrain != MapGenerator.MOUNTAIN
                             && terrain != MapGenerator.CITY_WALL && terrain != MapGenerator.CITY_ROAD

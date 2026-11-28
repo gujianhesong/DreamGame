@@ -97,6 +97,10 @@ public class JinlingCityRenderer {
     // 道路参数
     private static final int ROAD_HALF = 150; // 道路半宽
 
+    /** 城内观赏池塘留白（园林锚点约 30800,31200，避开城心十字街） */
+    private static final Rect POND_INNER_GARDEN_CLEAR = new Rect(29300, 30500, 32600, 31980);
+    private static final Rect POND_SOUTH_EAST_CLEAR = new Rect(30780, 32640, 32880, 34720);
+
     // ==================== 初始化 ====================
 
     public void initCity() {
@@ -113,6 +117,7 @@ public class JinlingCityRenderer {
         buildSouthDistrict();  // 民居区 + 南广场
         buildWestDistrict();   // 药铺街 + 铁匠铺
         addDecorations();
+        pruneBuildingsAndDecorationsForPonds();
     }
 
     // ==================== 城墙 ====================
@@ -168,20 +173,15 @@ public class JinlingCityRenderer {
         // 钟楼 (内城中心偏南，标志性建筑)
         buildings.add(new Building(BuildingType.CLOCK_TOWER, CCX - 200, 30200, 400, 400, "金陵钟楼"));
 
-        // 内城花园装饰
-        decorations.add(new Decoration(DecoType.STATUE, CCX, 30900, 60));
-        decorations.add(new Decoration(DecoType.FLOWER_BED, 28500, 30800, 200));
-        decorations.add(new Decoration(DecoType.FLOWER_BED, 31500, 30800, 200));
-        decorations.add(new Decoration(DecoType.TREE, 28300, 31200, 120));
-        decorations.add(new Decoration(DecoType.TREE, 28600, 31500, 110));
-        decorations.add(new Decoration(DecoType.TREE, 31400, 31200, 115));
-        decorations.add(new Decoration(DecoType.TREE, 31700, 31500, 120));
-        // 内城花园果树（红黄果子）
-        decorations.add(new Decoration(DecoType.TREE, 28800, 31000, 140));
-        decorations.add(new Decoration(DecoType.TREE, 29200, 31400, 130));
-        decorations.add(new Decoration(DecoType.TREE, 30800, 31100, 135));
-        decorations.add(new Decoration(DecoType.TREE, 31200, 31400, 140));
-        decorations.add(new Decoration(DecoType.TREE, 30000, 31600, 145));
+        // 内城花园装饰（池塘锚点约 30800,31200，西侧近府衙、东侧近礼房）
+        decorations.add(new Decoration(DecoType.FLOWER_BED, 28380, 30760, 200));
+        decorations.add(new Decoration(DecoType.FLOWER_BED, 32100, 30760, 200));
+        decorations.add(new Decoration(DecoType.TREE, 28180, 31180, 120));
+        decorations.add(new Decoration(DecoType.TREE, 32280, 31620, 120));
+        decorations.add(new Decoration(DecoType.TREE, 28650, 30980, 130));
+        decorations.add(new Decoration(DecoType.TREE, 31950, 30980, 130));
+        decorations.add(new Decoration(DecoType.TREE, 28520, 31680, 110));
+        decorations.add(new Decoration(DecoType.TREE, 32100, 31680, 110));
     }
 
     // ==================== 北区：酒楼 + 客栈 + 民居 ====================
@@ -192,16 +192,12 @@ public class JinlingCityRenderer {
         // 醉仙楼东侧同排：如意赌坊（避开东侧民居网格重叠）
         buildings.add(new Building(BuildingType.GAMBLING_HOUSE, 26400, 25800, 520, 440, "如意赌坊"));
         fillBuildings(27000, 25400, 27800, 26400,
-                400, 320, 200, 160, BuildingType.HOUSE, new String[]{null});
-        fillBuildings(25400, 26440, 27000, 27800,
-                400, 320, 200, 160, BuildingType.HOUSE, new String[]{null});
+                400, 320, 240, 200, BuildingType.HOUSE, new String[]{null});
 
         buildings.add(new Building(BuildingType.INN, 32800, 25800, 720, 440, "悦来客栈"));
         buildings.add(new Building(BuildingType.TEA_HOUSE, 33760, 25800, 480, 400, "清风茶馆"));
-        fillBuildings(32200, 25400, 32800, 26400,
-                400, 320, 200, 160, BuildingType.TALL_HOUSE, new String[]{null});
         fillBuildings(32200, 26440, 34600, 27800,
-                400, 320, 200, 160, BuildingType.TALL_HOUSE, new String[]{null});
+                400, 320, 260, 200, BuildingType.TALL_HOUSE, new String[]{null});
 
         buildings.add(new Building(BuildingType.MARKET_STALL, 28400, 25480, 320, 240, "面摊"));
         buildings.add(new Building(BuildingType.MARKET_STALL, 29040, 25480, 320, 240, "包子铺"));
@@ -227,15 +223,13 @@ public class JinlingCityRenderer {
     private void buildEastDistrict() {
         // 主干道北：龙泉、藏经、璀璨；南：铁甲坊贴龙泉。其余民居，杂货改去南广场
         fillBuildings(32200, 28200, 34600, 29080,
-                400, 320, 200, 160, BuildingType.TALL_HOUSE, new String[]{null});
+                400, 320, 260, 200, BuildingType.TALL_HOUSE, new String[]{null});
 
         buildings.add(new Building(BuildingType.WEAPON_SHOP, 32400, 29120, 640, 480, "龙泉剑庄"));
         buildings.add(new Building(BuildingType.TEA_HOUSE, 33200, 29120, 560, 480, "藏经阁"));
         buildings.add(new Building(BuildingType.GEM_SHOP, 33920, 29120, 560, 480, "璀璨珠宝"));
 
         buildings.add(new Building(BuildingType.ARMOR_SHOP, 32400, 30400, 640, 480, "铁甲坊"));
-        fillBuildings(33200, 30400, 34600, 31000,
-                400, 320, 200, 160, BuildingType.HOUSE, new String[]{null});
     }
 
     // ==================== 南区：民居区 + 南广场 ====================
@@ -246,15 +240,15 @@ public class JinlingCityRenderer {
         // 南广场 (城门内侧大广场)
         // 广场区域不放建筑，用装饰物表示
 
-        // 西区民居（建筑 400x320，间距 200x160）
+        // 西区民居（略疏）
         fillBuildings(25400, 32200, 29600, 34600,
-                400, 320, 200, 160, BuildingType.HOUSE,
+                400, 320, 260, 200, BuildingType.HOUSE,
                 new String[]{"民居", "小院", "巷弄人家"});
 
-        // 东区民居（建筑 400x320，间距 200x160）
+        // 东区民居：跳过南广场东侧池塘留白
         fillBuildings(30400, 32200, 34600, 34600,
-                400, 320, 200, 160, BuildingType.TALL_HOUSE,
-                new String[]{"二层小楼", "民居", "小院"});
+                400, 320, 280, 220, BuildingType.TALL_HOUSE,
+                new String[]{"二层小楼", "民居", "小院"}, POND_SOUTH_EAST_CLEAR);
 
         // 广场装饰
         decorations.add(new Decoration(DecoType.STATUE, CCX, 33500, 80));
@@ -318,7 +312,7 @@ public class JinlingCityRenderer {
     private void buildWestDistrict() {
         buildings.add(new Building(BuildingType.STABLE, 25440, 28240, 520, 360, "马厩"));
         fillBuildings(26200, 28200, 27800, 29080,
-                400, 320, 200, 160, BuildingType.HOUSE, new String[]{null});
+                400, 320, 260, 200, BuildingType.HOUSE, new String[]{null});
 
         buildings.add(new Building(BuildingType.PHARMACY, 25440, 29120, 640, 480, "回春堂"));
         buildings.add(new Building(BuildingType.WAREHOUSE, 26240, 29120, 560, 480, "官仓"));
@@ -354,13 +348,12 @@ public class JinlingCityRenderer {
             decorations.add(new Decoration(DecoType.LANTERN, x, CCY + ROAD_HALF + 50, 20));
         }
 
-        // 内城周围树木 + 各区果树
-        for (int i = 0; i < 20; i++) {
+        // 内城花园随机树（不落入池塘留白）
+        for (int i = 0; i < 12; i++) {
             int tx = INNER_X1 + decoRand.nextInt(INNER_X2 - INNER_X1);
-            int ty = INNER_Y1 + decoRand.nextInt(INNER_Y2 - INNER_Y1);
-            // 避开建筑区域
-            if (ty > 30000) { // 花园区域
-                decorations.add(new Decoration(DecoType.TREE, tx, ty, 80 + decoRand.nextInt(60)));
+            int ty = 30600 + decoRand.nextInt(INNER_Y2 - 30600);
+            if (ty > INNER_Y1 && !pointInPondClearZone(tx, ty)) {
+                decorations.add(new Decoration(DecoType.TREE, tx, ty, 80 + decoRand.nextInt(50)));
             }
         }
 
@@ -487,10 +480,10 @@ public class JinlingCityRenderer {
 
         // === 竹林（内城花园、北区、南区角落） ===
         // 内城花园竹林
-        decorations.add(new Decoration(DecoType.BAMBOO, 28400, 31000, 120));
-        decorations.add(new Decoration(DecoType.BAMBOO, 31600, 31000, 110));
-        decorations.add(new Decoration(DecoType.BAMBOO, 28600, 31600, 100));
-        decorations.add(new Decoration(DecoType.BAMBOO, 31400, 31600, 105));
+        decorations.add(new Decoration(DecoType.BAMBOO, 28400, 30780, 110));
+        decorations.add(new Decoration(DecoType.BAMBOO, 31600, 30780, 105));
+        decorations.add(new Decoration(DecoType.BAMBOO, 28600, 31600, 95));
+        decorations.add(new Decoration(DecoType.BAMBOO, 31400, 31600, 95));
         // 北区酒楼旁竹林（移到行间隙中间，竹竿不侵入建筑）
         decorations.add(new Decoration(DecoType.BAMBOO, 25900, 27400, 110));
         decorations.add(new Decoration(DecoType.BAMBOO, 27100, 27400, 100));
@@ -505,15 +498,13 @@ public class JinlingCityRenderer {
         decorations.add(new Decoration(DecoType.BAMBOO, 27000, 30400, 100));
         decorations.add(new Decoration(DecoType.BAMBOO, 33240, 31020, 105));
 
-        // === 假山（内城花园、广场、各区空地） ===
-        // 内城花园假山
-        decorations.add(new Decoration(DecoType.ROCKERY, 29200, 30800, 180));
-        decorations.add(new Decoration(DecoType.ROCKERY, 30800, 30800, 160));
-        decorations.add(new Decoration(DecoType.ROCKERY, 28400, 31400, 140));
-        decorations.add(new Decoration(DecoType.ROCKERY, 31600, 31400, 150));
-        // 南广场假山
+        // === 假山（内城花园、广场、各区空地；避开池塘） ===
+        decorations.add(new Decoration(DecoType.ROCKERY, 28600, 30750, 150));
+        decorations.add(new Decoration(DecoType.ROCKERY, 31400, 30750, 140));
+        decorations.add(new Decoration(DecoType.ROCKERY, 28400, 31400, 130));
+        decorations.add(new Decoration(DecoType.ROCKERY, 31600, 31400, 140));
         decorations.add(new Decoration(DecoType.ROCKERY, 28600, 33400, 170));
-        decorations.add(new Decoration(DecoType.ROCKERY, 31400, 33400, 160));
+        decorations.add(new Decoration(DecoType.ROCKERY, 32800, 33400, 150));
         // 东区商铺间隙假山
         decorations.add(new Decoration(DecoType.ROCKERY, 34400, 27400, 140));
         // 西区商铺间隙假山
@@ -629,7 +620,7 @@ public class JinlingCityRenderer {
         decorations.add(new Decoration(DecoType.FLOWER_BED, 29000, 31200, 120));
         decorations.add(new Decoration(DecoType.FLOWER_BED, 31000, 31200, 120));
         decorations.add(new Decoration(DecoType.FENCE, 28600, 31000, 55));
-        decorations.add(new Decoration(DecoType.FENCE, 31400, 31000, 55));
+        decorations.add(new Decoration(DecoType.FENCE, 32300, 31000, 55));
         decorations.add(new Decoration(DecoType.WELL, 29600, 31200, 120));
         decorations.add(new Decoration(DecoType.STONE_TABLE, 30400, 31200, 80));
 
@@ -649,18 +640,51 @@ public class JinlingCityRenderer {
     private void fillBuildings(int zoneX1, int zoneY1, int zoneX2, int zoneY2,
                                int bw, int bh, int gapX, int gapY,
                                BuildingType type, String[] names) {
+        fillBuildings(zoneX1, zoneY1, zoneX2, zoneY2, bw, bh, gapX, gapY, type, names, null);
+    }
+
+    private void fillBuildings(int zoneX1, int zoneY1, int zoneX2, int zoneY2,
+                               int bw, int bh, int gapX, int gapY,
+                               BuildingType type, String[] names, Rect exclude) {
         int idx = 0;
         int curY = zoneY1;
         while (curY + bh <= zoneY2) {
             int curX = zoneX1;
             while (curX + bw <= zoneX2) {
-                String name = names[idx % names.length];
-                buildings.add(new Building(type, curX, curY, bw, bh, name));
+                Rect footprint = new Rect(curX, curY, curX + bw, curY + bh);
+                if (exclude == null || !Rect.intersects(footprint, exclude)) {
+                    String name = names[idx % names.length];
+                    buildings.add(new Building(type, curX, curY, bw, bh, name));
+                    idx++;
+                }
                 curX += bw + gapX;
-                idx++;
             }
             curY += bh + gapY;
         }
+    }
+
+    private static boolean pointInPondClearZone(int x, int y) {
+        return POND_INNER_GARDEN_CLEAR.contains(x, y) || POND_SOUTH_EAST_CLEAR.contains(x, y);
+    }
+
+    private static boolean decorationHitsPondClear(Decoration d) {
+        return pointInPondClearZone(d.x, d.y);
+    }
+
+    private void pruneBuildingsAndDecorationsForPonds() {
+        List<Rect> clears = new ArrayList<>();
+        clears.add(POND_INNER_GARDEN_CLEAR);
+        clears.add(POND_SOUTH_EAST_CLEAR);
+        buildings.removeIf(b -> {
+            Rect footprint = new Rect(b.x, b.y, b.x + b.width, b.y + b.height);
+            for (Rect clear : clears) {
+                if (Rect.intersects(footprint, clear)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        decorations.removeIf(JinlingCityRenderer::decorationHitsPondClear);
     }
 
     // ==================== 渲染 ====================

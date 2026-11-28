@@ -19,6 +19,7 @@ import com.game.dream.item.Item;
 import com.game.dream.item.ItemStack;
 import com.game.dream.map.MapGenerator;
 import com.game.dream.map.MazeGenerator;
+import com.game.dream.map.pond.PondFishSystem;
 import com.game.dream.system.ItemSystem;
 import com.game.dream.system.MapSystem;
 import com.game.dream.system.RoleSystem;
@@ -174,18 +175,9 @@ public class Player extends Character {
                 // Collision detection with map boundaries
                 newX = Math.max(size / 2, Math.min(newX, mapWidth * tileSize - size / 2));
                 newY = Math.max(size / 2, Math.min(newY, mapHeight * tileSize - size / 2));
-                // Check impassable terrain (Y轴以脚底检测)
-                int gridX = (int) (newX / tileSize);
-                int gridY = (int) ((newY + size / 2f) / tileSize);
-                if (gridX >= 0 && gridX < mapWidth && gridY >= 0 && gridY < mapHeight) {
-                    int terrain = map[gridY][gridX];
-                    if (terrain != MapGenerator.LAKE && terrain != MapGenerator.LAVA && terrain != MapGenerator.VILLAGE_NO_PASS
-                            && terrain != MazeGenerator.MAZE_WALL
-                            && terrain != MapGenerator.RIVER && terrain != MapGenerator.MOUNTAIN
-                            && terrain != MapGenerator.CITY_WALL && terrain != MapGenerator.SEA) {
-                        x = newX;
-                        y = newY;
-                    }
+                if (!isFootBlocked(map, mapWidth, mapHeight, tileSize, newX, newY)) {
+                    x = newX;
+                    y = newY;
                 }
                 persistMapPositionToRole();
             }
@@ -221,19 +213,7 @@ public class Player extends Character {
             // 边界限制
             newX = Math.max(size / 2, Math.min(newX, mapWidth * tileSize - size / 2));
             newY = Math.max(size / 2, Math.min(newY, mapHeight * tileSize - size / 2));
-            // 地形检测 (Y轴以脚底检测)
-            boolean terrainBlocked = false;
-            int gridX = (int) (newX / tileSize);
-            int gridY = (int) ((newY + size / 2f) / tileSize);
-            if (gridX >= 0 && gridX < mapWidth && gridY >= 0 && gridY < mapHeight) {
-                int terrain = map[gridY][gridX];
-                if (terrain == MapGenerator.LAKE || terrain == MapGenerator.LAVA || terrain == MapGenerator.VILLAGE_NO_PASS
-                        || terrain == MazeGenerator.MAZE_WALL
-                        || terrain == MapGenerator.RIVER || terrain == MapGenerator.MOUNTAIN
-                        || terrain == MapGenerator.CITY_WALL || terrain == MapGenerator.SEA) {
-                    terrainBlocked = true;
-                }
-            }
+            boolean terrainBlocked = isFootBlocked(map, mapWidth, mapHeight, tileSize, newX, newY);
 
             if (terrainBlocked || isMovingDeeperIntoBoss(newX, newY)) {
                 attackLungeRemaining = 0; // 地形或已贴上BOSS，停止前冲
@@ -313,20 +293,7 @@ public class Player extends Character {
         newX = Math.max(size / 2, Math.min(newX, mapWidth * tileSize - size / 2));
         newY = Math.max(size / 2, Math.min(newY, mapHeight * tileSize - size / 2));
 
-        // Check collision with impassable terrain (lake, lava) - Y轴以脚底检测
-        int gridX = (int) (newX / tileSize);
-        int gridY = (int) ((newY + size / 2f) / tileSize);
-
-        if (gridX >= 0 && gridX < mapWidth && gridY >= 0 && gridY < mapHeight) {
-            int terrain = map[gridY][gridX];
-            if (terrain != MapGenerator.LAKE && terrain != MapGenerator.LAVA && terrain != MapGenerator.VILLAGE_NO_PASS
-                    && terrain != MazeGenerator.MAZE_WALL
-                    && terrain != MapGenerator.RIVER && terrain != MapGenerator.MOUNTAIN
-                    && terrain != MapGenerator.CITY_WALL && terrain != MapGenerator.SEA) {
-                x = newX;
-                y = newY;
-            }
-        } else {
+        if (!isFootBlocked(map, mapWidth, mapHeight, tileSize, newX, newY)) {
             x = newX;
             y = newY;
         }
@@ -402,24 +369,8 @@ public class Player extends Character {
         newX = Math.max(size / 2, Math.min(newX, mapWidth * tileSize - size / 2));
         newY = Math.max(size / 2, Math.min(newY, mapHeight * tileSize - size / 2));
 
-        // Check collision with impassable terrain - Y轴以脚底检测
-        int gridX = (int) (newX / tileSize);
-        int gridY = (int) ((newY + size / 2f) / tileSize);
-
-        if (gridX >= 0 && gridX < mapWidth && gridY >= 0 && gridY < mapHeight) {
-            int terrain = map[gridY][gridX];
-            if (terrain == MapGenerator.LAKE || terrain == MapGenerator.LAVA || terrain == MapGenerator.VILLAGE_NO_PASS
-                    || terrain == MazeGenerator.MAZE_WALL
-                    || terrain == MapGenerator.RIVER || terrain == MapGenerator.MOUNTAIN
-                    || terrain == MapGenerator.CITY_WALL || terrain == MapGenerator.SEA) {
-                // Hit impassable, stop dash
-                dashDistanceRemaining = 0;
-            } else if (isMovingDeeperIntoBoss(newX, newY)) {
-                dashDistanceRemaining = 0;
-            } else {
-                x = newX;
-                y = newY;
-            }
+        if (isFootBlocked(map, mapWidth, mapHeight, tileSize, newX, newY)) {
+            dashDistanceRemaining = 0;
         } else if (isMovingDeeperIntoBoss(newX, newY)) {
             dashDistanceRemaining = 0;
         } else {
@@ -1422,6 +1373,27 @@ public class Player extends Character {
         }
         RoleSystem.getInstance().getRoleInfo().setMapX((int) x);
         RoleSystem.getInstance().getRoleInfo().setMapY((int) y);
+    }
+
+    private boolean isImpassableTerrain(int terrain) {
+        return terrain == MapGenerator.LAKE || terrain == MapGenerator.SCENIC_POND
+                || terrain == MapGenerator.LAVA || terrain == MapGenerator.VILLAGE_NO_PASS
+                || terrain == MazeGenerator.MAZE_WALL
+                || terrain == MapGenerator.RIVER || terrain == MapGenerator.MOUNTAIN
+                || terrain == MapGenerator.CITY_WALL || terrain == MapGenerator.SEA;
+    }
+
+    private boolean isFootBlocked(int[][] map, int mapWidth, int mapHeight, int tileSize,
+                                  float worldX, float worldY) {
+        float footY = worldY + size / 2f;
+        int gridX = (int) (worldX / tileSize);
+        int gridY = (int) (footY / tileSize);
+        if (gridX >= 0 && gridX < mapWidth && gridY >= 0 && gridY < mapHeight) {
+            if (isImpassableTerrain(map[gridY][gridX])) {
+                return true;
+            }
+        }
+        return PondFishSystem.getInstance().isInsideWaterBody(worldX, footY);
     }
 
 }

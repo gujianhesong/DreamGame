@@ -157,21 +157,21 @@ public class NpcSystem {
                 npcList.add(new Npc(100289, "蔚莱琴姬", NpcType.ENTERTAINER, 32140, 27880));
                 npcList.add(new Npc(100280, "钱麻子", NpcType.GAMBLER, 26660, 26260));
 
-                // 内城花园：钟楼南侧空地（避开钟楼与府衙建筑）
-                npcList.add(new Npc(100258, "府衙师爷", NpcType.MAGISTRATE_CLERK, 30000, 31300));
-                npcList.add(new Npc(100602, "万妖台接引人", NpcType.SERVANT, 30180, 31520));
-                npcList.add(new Npc(100283, "金陵知府", NpcType.PREFECT, 29850, 31200));
+                // 内城花园：观赏池塘两侧空地（避开池心 SCENIC_POND 与钟楼）
+                npcList.add(new Npc(100283, "金陵知府", NpcType.PREFECT, 28620, 30980));
+                npcList.add(new Npc(100258, "府衙师爷", NpcType.MAGISTRATE_CLERK, 28780, 31100));
+                npcList.add(new Npc(100602, "万妖台接引人", NpcType.SERVANT, 31520, 30980));
                 Npc nightWatch = new Npc(100286, "金陵更夫", NpcType.NIGHT_WATCH, 31000, 32500);
                 nightWatch.setNightOnly(true);
                 npcList.add(nightWatch);
 
-                // 南广场：围着石像四点，不横排
-                npcList.add(new Npc(100265, "杂货商人", NpcType.MERCHANT, 29880, 33380));
-                npcList.add(new Npc(100261, "兽医师", NpcType.DOCTOR, 30120, 33380));
-                npcList.add(new Npc(100259, "南市收购商", NpcType.MERCHANT, 29880, 33620));
-                npcList.add(new Npc(100262, "幻境司事", NpcType.REALM_ATTENDANT, 30120, 33620));
-                npcList.add(new Npc(100282, "烟花使者", NpcType.GIRL, 30280, 33740));
-                npcList.add(new Npc(100288, "套圈摊主·阿福", NpcType.MERCHANT, 30020, 33520));
+                // 南广场东侧：观赏池塘西缘外（原西侧点位与城东池塘重叠）
+                npcList.add(new Npc(100265, "杂货商人", NpcType.MERCHANT, 31900, 33420));
+                npcList.add(new Npc(100261, "兽医师", NpcType.DOCTOR, 32120, 33420));
+                npcList.add(new Npc(100259, "南市收购商", NpcType.MERCHANT, 31900, 33620));
+                npcList.add(new Npc(100262, "幻境司事", NpcType.REALM_ATTENDANT, 32120, 33620));
+                npcList.add(new Npc(100282, "烟花使者", NpcType.GIRL, 32280, 33740));
+                npcList.add(new Npc(100288, "套圈摊主·阿福", NpcType.MERCHANT, 32020, 33520));
 
                 // 四面城门左右卫兵，面朝城外（0南 1北 2西 3东）
                 npcList.add(gateGuard(100270, 29710, 34660, 0));

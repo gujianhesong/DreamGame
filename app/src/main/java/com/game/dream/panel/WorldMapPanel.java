@@ -12,6 +12,8 @@ import com.game.dream.bean.MapInfo;
 import com.game.dream.enemy.Enemy;
 import com.game.dream.figure.Player;
 import com.game.dream.map.MapOverviewBitmap;
+import com.game.dream.map.pond.PondFishSystem;
+import com.game.dream.map.pond.PondMapOverlay;
 import com.game.dream.npc.AnimalNpc;
 import com.game.dream.npc.Npc;
 import com.game.dream.system.MapSystem;
@@ -38,6 +40,8 @@ public class WorldMapPanel {
     private static final int ACTION_BTN_W = 112;
     private static final int ACTION_BTN_H = 44;
     private static final int ACTION_BAR_GAP = 12;
+    private static final int ACTION_COORD_LINE_H = 30;
+    private static final float ACTION_COORD_TEXT_SIZE = 22f;
     /** 图例中「玩家 / 常驻NPC / 任务 / 夜间」等说明文字 */
     private static final float LEGEND_TEXT_SIZE = 26f;
     /** 右侧列表 NPC 名称 */
@@ -331,8 +335,10 @@ public class WorldMapPanel {
     }
 
     private void layoutActionBar() {
+        mapTargetScreenX = worldToScreenX(mapTargetWorldX);
+        mapTargetScreenY = worldToScreenY(mapTargetWorldY);
         int barW = ACTION_BTN_W * 2 + ACTION_BAR_GAP + 16;
-        int barH = ACTION_BTN_H + 12;
+        int barH = ACTION_BTN_H + 12 + ACTION_COORD_LINE_H;
         int centerX = (int) mapTargetScreenX;
         int top = (int) mapTargetScreenY - barH - 16;
         int left = centerX - barW / 2;
@@ -349,7 +355,7 @@ public class WorldMapPanel {
             top = mapViewBounds.bottom - 4 - barH;
         }
         actionBarBounds.set(left, top, left + barW, top + barH);
-        int btnTop = actionBarBounds.top + 6;
+        int btnTop = actionBarBounds.top + 6 + ACTION_COORD_LINE_H;
         int btnBottom = btnTop + ACTION_BTN_H;
         btnNavigate.set(actionBarBounds.left + 8, btnTop,
                 actionBarBounds.left + 8 + ACTION_BTN_W, btnBottom);
@@ -358,6 +364,7 @@ public class WorldMapPanel {
     }
 
     private void drawMapActionBar(Canvas canvas, Paint paint) {
+        layoutActionBar();
         paint.setColor(Color.argb(230, 18, 24, 36));
         canvas.drawRoundRect(actionBarBounds.left, actionBarBounds.top,
                 actionBarBounds.right, actionBarBounds.bottom, 10, 10, paint);
@@ -367,6 +374,15 @@ public class WorldMapPanel {
         canvas.drawRoundRect(actionBarBounds.left, actionBarBounds.top,
                 actionBarBounds.right, actionBarBounds.bottom, 10, 10, paint);
         paint.setStyle(Paint.Style.FILL);
+
+        String coordText = "(" + (int) mapTargetWorldX + ", " + (int) mapTargetWorldY + ")";
+        paint.setColor(Color.rgb(255, 248, 220));
+        paint.setTextSize(ACTION_COORD_TEXT_SIZE);
+        paint.setTextAlign(Paint.Align.CENTER);
+        float coordY = actionBarBounds.top + 8
+                - paint.ascent()
+                + (ACTION_COORD_LINE_H - (paint.descent() - paint.ascent())) / 2f;
+        canvas.drawText(coordText, actionBarBounds.centerX(), coordY, paint);
 
         drawActionButton(canvas, paint, btnNavigate, "导航", Color.rgb(50, 120, 200));
         drawActionButton(canvas, paint, btnTeleport, "传送", Color.rgb(90, 160, 90));
@@ -448,6 +464,11 @@ public class WorldMapPanel {
             paint.setColor(Color.DKGRAY);
             paint.setTextSize(22);
             canvas.drawText("地图加载中…", mapViewBounds.centerX(), mapViewBounds.centerY(), paint);
+        }
+
+        if (PondFishSystem.getInstance().hasPonds()) {
+            PondMapOverlay.drawOnWorldMap(canvas, PondFishSystem.getInstance().getPonds(),
+                    viewScale, panWorldX, panWorldY, mapViewBounds.left, mapViewBounds.top);
         }
 
         Paint npcPaint = new Paint();

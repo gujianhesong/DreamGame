@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 
 import com.game.dream.bean.MapInfo;
+import com.game.dream.map.pond.PondFishSystem;
+import com.game.dream.map.pond.PondMapOverlay;
 
 /**
  * 将整张地图缩略渲染为位图，供小地图与大地图面板共用。
@@ -44,6 +46,9 @@ public final class MapOverviewBitmap {
                 float drawHeight = minimapTileSize + 1;
                 canvas.drawRect(minimapX, minimapY, minimapX + drawWidth, minimapY + drawHeight, paint);
             }
+        }
+        if (PondFishSystem.getInstance().hasPonds()) {
+            PondMapOverlay.drawOnOverviewBitmap(canvas, PondFishSystem.getInstance().getPonds(), scale);
         }
         return bitmap;
     }
@@ -112,6 +117,8 @@ public final class MapOverviewBitmap {
                 return Color.rgb(120, 20, 15);
             case 28:
                 return Color.rgb(170, 165, 150);
+            case 29:
+                return Color.rgb(52, 88, 70);
             case 100:
                 return Color.rgb(215, 162, 109);
             case 200:

@@ -188,6 +188,8 @@ public class MapRenderer {
             case GRASSLAND: baseR = 34;  baseG = 139; baseB = 34;  break;
             case FOREST:    baseR = 0;   baseG = 100; baseB = 0;   break;
             case LAKE:      baseR = 30;  baseG = 144; baseB = 255; break;
+            case MapGenerator.SCENIC_POND:
+                baseR = 56; baseG = 94; baseB = 74; break;
             case SNOW:      baseR = 245; baseG = 245; baseB = 250; break;
             case SWAMP:     baseR = 85;  baseG = 107; baseB = 47;  break;
             case LAVA:      baseR = 255; baseG = 69;  baseB = 0;   break;
@@ -228,10 +230,10 @@ public class MapRenderer {
         int vg = clamp(baseG + variation, 0, 255);
         int vb = clamp(baseB + variation, 0, 255);
 
-        // Draw a slightly varied sub-region for texture
+        // Draw a slightly varied sub-region for texture（观赏池塘用平滑叠绘，底图保持平整）
         int subW = drawXEnd - drawX;
         int subH = drawYEnd - drawY;
-        if (subW > 4 && subH > 4) {
+        if (terrain != MapGenerator.SCENIC_POND && subW > 4 && subH > 4) {
             paint.setColor(Color.rgb(vr, vg, vb));
             // Draw 2-3 sub-regions with different shades
             int offset1 = (hash % 5) + 2;
@@ -314,6 +316,9 @@ public class MapRenderer {
                 break;
             case LAKE:
                 drawLakeDeco(canvas, paint, rng, screenX, screenY, cx, cy);
+                break;
+            case MapGenerator.SCENIC_POND:
+                drawScenicPondDeco(canvas, paint, rng, screenX, screenY);
                 break;
             case SWAMP:
                 drawSwampDeco(canvas, paint, rng, screenX, screenY, cx, cy);
@@ -535,6 +540,16 @@ public class MapRenderer {
             int gray = 135 + rng.nextInt(55);
             paint.setColor(Color.rgb(gray, gray - 5, gray - 15));
             canvas.drawCircle(rx, ry, rockSize, paint);
+        }
+    }
+
+    /** 观赏池塘格点装饰（低饱和，避免亮蓝水纹） */
+    private void drawScenicPondDeco(Canvas canvas, Paint paint, java.util.Random rng, int sx, int sy) {
+        if (rng.nextFloat() < 0.22f) {
+            float px = sx + 3 + rng.nextFloat() * (tileSize - 6);
+            float py = sy + 3 + rng.nextFloat() * (tileSize - 6);
+            paint.setColor(Color.argb(45, 35, 60, 45));
+            canvas.drawCircle(px, py, 1.2f + rng.nextFloat() * 1.2f, paint);
         }
     }
 
@@ -1504,6 +1519,8 @@ public class MapRenderer {
             case GRASSLAND: return new int[]{34, 139, 34};
             case FOREST:    return new int[]{0, 100, 0};
             case LAKE:      return new int[]{30, 144, 255};
+            case MapGenerator.SCENIC_POND:
+                return new int[]{56, 94, 74};
             case SNOW:      return new int[]{245, 245, 250};
             case SWAMP:     return new int[]{85, 107, 47};
             case LAVA:      return new int[]{255, 69, 0};

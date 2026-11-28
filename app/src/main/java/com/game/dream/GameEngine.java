@@ -60,6 +60,7 @@ import com.game.dream.map.MapContentManager;
 import com.game.dream.map.MazeGenerator;
 import com.game.dream.map.NetherworldMapGenerator;
 import com.game.dream.map.UnderwaterMazeGenerator;
+import com.game.dream.map.pond.PondFishSystem;
 import com.game.dream.npc.AnimalNpc;
 import com.game.dream.npc.Npc;
 import com.game.dream.npc.TreasureChest;
@@ -458,6 +459,8 @@ public class GameEngine {
         if (weatherSystem != null) {
             weatherSystem.update(deltaTime, screenWidth, screenHeight);
         }
+
+        PondFishSystem.getInstance().update(deltaTime);
 
         IllusionRealmSystem.getInstance().update(deltaTime);
 
@@ -2067,6 +2070,10 @@ public class GameEngine {
         // Draw map using MapRenderer
         MapSystem.getInstance().render(canvas, cameraX, cameraY, screenWidth, screenHeight);
 
+        if (PondFishSystem.getInstance().hasPonds()) {
+            PondFishSystem.getInstance().drawWaterSurfaces(canvas, cameraX, cameraY, screenWidth, screenHeight);
+        }
+
         // Draw day-night overlay (after map, before player, 与 update() 保持一致：海底/海底迷宫/地府/幻境关闭)
         int curMapIdForDraw = MapSystem.getInstance().getCurrentMapId();
         if (dayNightCycle != null && curMapIdForDraw != MapSystem.MAP_ID_DONGHAI_SEABED
@@ -2074,6 +2081,10 @@ public class GameEngine {
                 && curMapIdForDraw != MapSystem.MAP_ID_NETHERWORLD
                 && curMapIdForDraw != MapSystem.MAP_ID_ILLUSION_REALM) {
             dayNightCycle.draw(canvas, screenWidth, screenHeight);
+        }
+
+        if (PondFishSystem.getInstance().hasPonds()) {
+            PondFishSystem.getInstance().drawFish(canvas, cameraX, cameraY, screenWidth, screenHeight);
         }
 
         // Draw enemies (only visible ones)

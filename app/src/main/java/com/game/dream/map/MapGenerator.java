@@ -49,6 +49,8 @@ public class MapGenerator {
     public static final int JUDGE_HALL_GROUND  = 26; // 阎罗殿地面（可通行）
     public static final int HELL_PIT           = 27; // 地狱深渊（不可通行，边界）
     public static final int BONE_PILE          = 28; // 白骨堆（可通行）
+    /** 观赏池塘（不可通行，偏浑浊青绿色，配合平滑水面叠绘） */
+    public static final int SCENIC_POND        = 29;
 
     public static final int VILLAGE_CAN_PASS = 100;
     public static final int VILLAGE_NO_PASS = 101;
@@ -82,7 +84,7 @@ public class MapGenerator {
         // Convert to terrain types
         convertToTerrain(map, elevationMap, moistureMap, mapWidthInTiles, mapHeightInTiles);
 
-        // Smooth for natural transitions（轻平滑：保留少量树林和湖泊的分布）
+        // Smooth for natural transitions（轻平滑：保留少量树林的分布）
         smoothMap(map, 1);
 
         return map;
@@ -156,12 +158,12 @@ public class MapGenerator {
 
     /**
      * Determine terrain type based on elevation and moisture
-     * 清溪村风格：以绿地（GRASSLAND）为绝对主体，散落少量树林（FOREST）和小湖泊（LAKE）
+     * 清溪村风格：以绿地（GRASSLAND）为绝对主体，散落少量树林（FOREST）；水域由观赏池塘模块放置
      */
     private int getTerrainType(double elevation, double moisture) {
-        // 低洼 + 高湿度 → 湖泊（约 5~8%，形成小水塘）
+        // 低洼 + 高湿度 → 仍为草地（不生成旧版 LAKE 水塘）
         if (elevation < -0.45 && moisture > 0.25) {
-            return LAKE;
+            return GRASSLAND;
         }
         // 较高海拔 + 一定湿度 → 树林（约 12~15%，形成小片林地）
         if (elevation > 0.4 && moisture > -0.1) {
@@ -246,7 +248,7 @@ public class MapGenerator {
 
     public static boolean checkCanPass(int[][] mapData, int x, int y) {
         int terrain = mapData[y][x];
-        if (terrain == MapGenerator.LAKE || terrain == MapGenerator.LAVA
+        if (terrain == MapGenerator.LAKE || terrain == MapGenerator.SCENIC_POND || terrain == MapGenerator.LAVA
                 || terrain == MapGenerator.RIVER || terrain == MapGenerator.MOUNTAIN
                 || terrain == MapGenerator.VILLAGE_NO_PASS || terrain == MapGenerator.CITY_WALL
                 || terrain == MapGenerator.SEA || terrain == MapGenerator.DEEP_SEA

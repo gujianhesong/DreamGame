@@ -8,6 +8,8 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 
 import com.game.dream.bean.MapInfo;
+import com.game.dream.map.pond.PondFishSystem;
+import com.game.dream.map.pond.PondMapOverlay;
 
 /**
  * 小地图：显示玩家周围局部区域，玩家固定在中心。
@@ -147,6 +149,11 @@ public class Minimap {
             placeholder.setTextSize(16);
             placeholder.setTextAlign(Paint.Align.CENTER);
             canvas.drawText("点击查看大地图", dstRect.centerX(), dstRect.centerY() + 6, placeholder);
+        }
+
+        if (PondFishSystem.getInstance().hasPonds()) {
+            PondMapOverlay.drawOnMinimap(canvas, PondFishSystem.getInstance().getPonds(),
+                    playerX, playerY, centerX, centerY, viewScale);
         }
 
         canvas.restoreToCount(save);

@@ -1237,7 +1237,7 @@ public abstract class Enemy extends Character {
                 if (gridX >= 0 && gridX < map[0].length && gridY >= 0 && gridY < map.length) {
                     int terrain = map[gridY][gridX];
                     // 检查是否可通行（精英/BOSS不受迷宫围墙阻挡）
-                    boolean blocked = (terrain == MapGenerator.LAKE || terrain == MapGenerator.LAVA
+                    boolean blocked = (terrain == MapGenerator.LAKE || terrain == MapGenerator.SCENIC_POND || terrain == MapGenerator.LAVA
                             || terrain == MapGenerator.VILLAGE_NO_PASS
                             || (terrain == MazeGenerator.MAZE_WALL && !ignoresMazeWall())
                             || terrain == MapGenerator.RIVER || terrain == MapGenerator.MOUNTAIN

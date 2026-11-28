@@ -4,7 +4,7 @@ import java.util.Random;
 
 /**
  * 金陵大地图地形生成器
- * 地图尺寸: 60000x60000，包含主城、四角村庄、河流、山岭、湖泊、草地、平原
+ * 地图尺寸: 60000x60000，包含主城、四角村庄、河流、山岭、草地、平原（水域由观赏池塘模块单独放置）
  */
 public class JinlingMapGenerator {
 
@@ -43,7 +43,7 @@ public class JinlingMapGenerator {
         int h = MAP_HEIGHT / tileSize;
         int[][] map = new int[h][w];
 
-        // 1. 以平地为基础，散落圆形/椭圆形草地、树林、湖泊斑块
+        // 1. 以平地为基础，散落圆形/椭圆形草地、树林斑块
         stampTerrainPatches(map, w, h);
 
         // 2. 轻平滑（柔化斑块边缘）
@@ -60,7 +60,7 @@ public class JinlingMapGenerator {
     // ==================== 椭圆斑块地形 ====================
 
     /**
-     * 在平地底图上盖椭圆斑块：少量草地、树林、湖泊，形状圆润
+     * 在平地底图上盖椭圆斑块：少量草地、树林，形状圆润
      */
     private void stampTerrainPatches(int[][] map, int w, int h) {
         // 全部填平
@@ -89,16 +89,6 @@ public class JinlingMapGenerator {
             float angle = (float) (random.nextFloat() * Math.PI);
             stampOvalPatch(map, w, h, cx, cy, rA, rB, angle, MapGenerator.GRASSLAND);
         }
-
-        // 湖泊斑块（约 30 个，小水塘）
-        for (int i = 0; i < 30; i++) {
-            int cx = random.nextInt(w);
-            int cy = random.nextInt(h);
-            int rA = 15 + random.nextInt(18);           // 长轴 15~32 tiles
-            int rB = (int) (rA * (0.6 + random.nextFloat() * 0.4));
-            float angle = (float) (random.nextFloat() * Math.PI);
-            stampOvalPatch(map, w, h, cx, cy, rA, rB, angle, MapGenerator.LAKE);
-        }
     }
 
     /**
@@ -107,32 +97,7 @@ public class JinlingMapGenerator {
      */
     private void stampOvalPatch(int[][] map, int w, int h,
                                 int cx, int cy, int rA, int rB, float angle, int terrain) {
-        float cos = (float) Math.cos(angle);
-        float sin = (float) Math.sin(angle);
-        int bound = rA + 1;
-
-        for (int dy = -bound; dy <= bound; dy++) {
-            int ty = cy + dy;
-            if (ty < 0 || ty >= h) continue;
-            for (int dx = -bound; dx <= bound; dx++) {
-                int tx = cx + dx;
-                if (tx < 0 || tx >= w) continue;
-
-                // 旋转到椭圆局部坐标
-                float lx = dx * cos + dy * sin;
-                float ly = -dx * sin + dy * cos;
-                float val = (lx * lx) / (float)(rA * rA) + (ly * ly) / (float)(rB * rB);
-
-                if (val <= 1.0f) {
-                    // 边缘 0.7~1.0 区域按衰减概率填充，形成柔和边界
-                    if (val > 0.7f) {
-                        float prob = (1.0f - val) / 0.3f;
-                        if (random.nextFloat() > prob) continue;
-                    }
-                    map[ty][tx] = terrain;
-                }
-            }
-        }
+        TerrainStampUtil.stampOvalPatch(map, w, h, cx, cy, rA, rB, angle, terrain, random, false);
     }
 
     // ==================== 平滑 ====================

@@ -27,6 +27,9 @@ import com.game.dream.map.NetherworldRenderer;
 import com.game.dream.map.UnderwaterMazeGenerator;
 import com.game.dream.map.UnderwaterMazeRenderer;
 import com.game.dream.map.VillageRenderer;
+import com.game.dream.map.pond.PondFeatureGenerator;
+import com.game.dream.map.pond.PondFishSystem;
+import com.game.dream.map.pond.PondInstance;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -170,6 +173,7 @@ public class MapSystem {
         if (findMap != null) {
             curMapInfo = findMap;
             currentMapId = mapId;
+            PondFishSystem.getInstance().clear();
             // 幻境、万妖台为临时副本，不写入存档地图ID
             if (mapId != MAP_ID_ILLUSION_REALM && mapId != MAP_ID_MONSTER_GALLERY) {
                 RoleSystem.getInstance().getRoleInfo().setMapId(mapId);
@@ -310,6 +314,11 @@ public class MapSystem {
                         }
                     }
                 }
+
+                // 定点观赏池塘（盖地形 + 初始化游鱼）
+                java.util.List<PondInstance> scenicPonds =
+                        PondFeatureGenerator.applyToMap(mapId, mapData);
+                PondFishSystem.getInstance().init(scenicPonds);
 
                 // 清除迷宫渲染器
                 mazeRenderer = null;
@@ -510,6 +519,27 @@ public class MapSystem {
                         }
                     }
                 }
+
+                if (mapId == MAP_ID_QING_XI) {
+                    stripLegacyLakeTiles(mapData);
+                    java.util.List<com.game.dream.map.pond.PondInstance> scenicPonds =
+                            com.game.dream.map.pond.PondFeatureGenerator.applyToMap(mapId, mapData);
+                    PondFishSystem.getInstance().init(scenicPonds);
+                }
+            }
+        }
+    }
+
+    /** 清溪旧版 LAKE 水塘 → 草地 */
+    private static void stripLegacyLakeTiles(int[][] mapData) {
+        if (mapData == null) {
+            return;
+        }
+        for (int y = 0; y < mapData.length; y++) {
+            for (int x = 0; x < mapData[0].length; x++) {
+                if (mapData[y][x] == MapGenerator.LAKE) {
+                    mapData[y][x] = MapGenerator.GRASSLAND;
+                }
             }
         }
     }
@@ -574,7 +604,7 @@ public class MapSystem {
 
                     if (checkX >= 0 && checkX < mapData[0].length && checkY >= 0 && checkY < mapData.length) {
                         int terrain = mapData[checkY][checkX];
-                        if (terrain != MapGenerator.LAKE && terrain != MapGenerator.LAVA && terrain != MapGenerator.VILLAGE_NO_PASS) {
+                        if (terrain != MapGenerator.LAKE && terrain != MapGenerator.SCENIC_POND && terrain != MapGenerator.LAVA && terrain != MapGenerator.VILLAGE_NO_PASS) {
                             startX = checkX;
                             startY = checkY;
                             foundValidPosition = true;
@@ -824,6 +854,7 @@ public class MapSystem {
      * 使用预生成的地图数据加载金陵地图（快速操作，可在主线程调用）
      */
     public void loadJinlingFromData(int[][] generatedMapData) {
+        PondFishSystem.getInstance().clear();
         currentMapId = MAP_ID_JIN_LING;
         RoleSystem.getInstance().getRoleInfo().setMapId(MAP_ID_JIN_LING);
 
@@ -911,6 +942,10 @@ public class MapSystem {
 
         try { obstacleExecutor.invokeAll(obstacleTasks); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         obstacleExecutor.shutdown();
+
+        java.util.List<PondInstance> scenicPonds =
+                PondFeatureGenerator.applyToMap(MAP_ID_JIN_LING, mapData);
+        PondFishSystem.getInstance().init(scenicPonds);
 
         // 清除其他渲染器
         mazeRenderer = null;

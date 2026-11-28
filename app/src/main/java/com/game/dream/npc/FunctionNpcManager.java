@@ -469,7 +469,7 @@ public class FunctionNpcManager {
                     public void onOptionSelected(int optionIndex) {
                         if (optionIndex == 0) {
                             GameEngine.getInstance().teleportToMapWithPosition(
-                                    MapSystem.MAP_ID_JIN_LING, 30000, 31300);
+                                    MapSystem.MAP_ID_JIN_LING, 28750, 31050);
                         }
                     }
                 });

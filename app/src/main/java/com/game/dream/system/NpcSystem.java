@@ -102,12 +102,14 @@ public class NpcSystem {
                 villageChief.setHasQuest(true);
                 npcList.add(villageChief);
 
-                // 井南干草堆：孩子与旺财
+                // 井南干草堆：孩子与来福
                 npcList.add(new Npc(100103, "小虎子", NpcType.CHILD_BOY, 4540, 5510));
                 Npc xiaoHua = new Npc(100104, "小花", NpcType.CHILD_GIRL, 4400, 5460);
                 xiaoHua.setHasQuest(true);
                 npcList.add(xiaoHua);
-                npcList.add(new AnimalNpc(100193, "旺财", NpcType.DOG, 4460, 5585));
+                AnimalNpc laiFu = new AnimalNpc(100193, "来福", NpcType.DOG, 4460, 5585);
+                laiFu.setDogCoat(AnimalNpc.DogCoat.FLOWER_WHITE);
+                npcList.add(laiFu);
 
                 // 村南田边：张大伯与牛羊，猎户再偏南
                 npcList.add(new Npc(100114, "张大伯", NpcType.FARMER, 4680, 6060));
@@ -172,6 +174,17 @@ public class NpcSystem {
                 npcList.add(new Npc(100262, "幻境司事", NpcType.REALM_ATTENDANT, 32120, 33620));
                 npcList.add(new Npc(100282, "烟花使者", NpcType.GIRL, 32280, 33740));
                 npcList.add(new Npc(100288, "套圈摊主·阿福", NpcType.MERCHANT, 32020, 33520));
+                npcList.add(new Npc(100290, "芝麻", NpcType.CHILD_BOY, 31740, 33660));
+                npcList.add(new Npc(100291, "核桃", NpcType.CHILD_GIRL, 31940, 33750));
+                AnimalNpc yuanBao = new AnimalNpc(100292, "元宝", NpcType.PARROT, 31610, 33830);
+                yuanBao.setParrotKind(AnimalNpc.ParrotKind.SUN_CONURE);
+                npcList.add(yuanBao);
+                AnimalNpc chunBao = new AnimalNpc(100293, "春宝", NpcType.PARROT, 31820, 33850);
+                chunBao.setParrotKind(AnimalNpc.ParrotKind.SUN_CONURE);
+                npcList.add(chunBao);
+                AnimalNpc baiYu = new AnimalNpc(100294, "白玉", NpcType.PARROT, 32030, 33820);
+                baiYu.setParrotKind(AnimalNpc.ParrotKind.BUDGIE_WHITE);
+                npcList.add(baiYu);
 
                 // 四面城门左右卫兵，面朝城外（0南 1北 2西 3东）
                 npcList.add(gateGuard(100270, 29710, 34660, 0));

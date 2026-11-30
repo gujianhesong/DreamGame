@@ -17,13 +17,13 @@ public class SideQuest002 implements ISideQuest {
 
     @Override
     public String getSideQuestName() {
-        return "旺财的馈赠";
+        return "来福的馈赠";
     }
 
     @Override
     public boolean handleQuestConversation(Npc npc) {
         if (npc.getId() == 100193) {
-            handleConversation_WangCai(npc);
+            handleConversation_LaiFu(npc);
             return true;
         }
 
@@ -31,9 +31,9 @@ public class SideQuest002 implements ISideQuest {
     }
 
     /**
-     * 旺财的任务对话逻辑
+     * 来福的任务对话逻辑
      */
-    private void handleConversation_WangCai(Npc npc) {
+    private void handleConversation_LaiFu(Npc npc) {
         QuestSystem questSystem = QuestSystem.getInstance();
         QuestInfo quest = questSystem.getQuestById(5);
 
@@ -46,8 +46,8 @@ public class SideQuest002 implements ISideQuest {
 
         // 情况2: 任务已完成
         if (quest.isCompleted()) {
-            String msg = "汪汪！汪汪！（旺财看起来很喜欢你的样子）";
-            GameEngine.getInstance().showDialog("旺财", msg, Arrays.asList("再见"), new DialogBox.DialogListener() {
+            String msg = "汪汪！汪汪！（来福看起来很喜欢你的样子）";
+            GameEngine.getInstance().showDialog("来福", msg, Arrays.asList("再见"), new DialogBox.DialogListener() {
                 @Override
                 public void onOptionSelected(int optionIndex) {
                     npc.setHasQuest(false);
@@ -60,8 +60,8 @@ public class SideQuest002 implements ISideQuest {
 
         // Stage 0: 需要芋子排骨
         if (stage == 0) {
-            String msg = "汪汪！汪汪！（旺财看起来很久没吃东西很饿的样子，给它买点买点芋子排骨吃吧）";
-            GameEngine.getInstance().showDialog("旺财", msg, Arrays.asList("给它吃芋子排骨", "离开"), new DialogBox.DialogListener() {
+            String msg = "汪汪！汪汪！（来福看起来很久没吃东西很饿的样子，给它买点买点芋子排骨吃吧）";
+            GameEngine.getInstance().showDialog("来福", msg, Arrays.asList("给它吃芋子排骨", "离开"), new DialogBox.DialogListener() {
                 @Override
                 public void onOptionSelected(int optionIndex) {
                     if (optionIndex == 0) {
@@ -74,8 +74,8 @@ public class SideQuest002 implements ISideQuest {
                             questSystem.advanceQuestStage(5);
 
                             // 奖励一大笔金币
-                            String thanksMsg = "汪汪！汪汪！（旺财吃的很开心，并叼给你一个袋子，里面有100000金币）";
-                            GameEngine.getInstance().showDialog("旺财", thanksMsg, null, null);
+                            String thanksMsg = "汪汪！汪汪！（来福吃的很开心，并叼给你一个袋子，里面有100000金币）";
+                            GameEngine.getInstance().showDialog("来福", thanksMsg, null, null);
 
                             RoleSystem.getInstance().addMoney(100000);
                         } else {

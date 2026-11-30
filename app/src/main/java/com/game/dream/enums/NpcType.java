@@ -8,6 +8,7 @@ public enum NpcType {
     COW, //牛
     HORSE, //马
     CAT, //猫
+    PARROT, //鹦鹉
 
     OLD_MAN, //老人
     CHILD_BOY, //小男孩

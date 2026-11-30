@@ -420,6 +420,18 @@ public class FunctionNpcManager {
                 handleRingTossStall(npc);
                 return true;
             }
+            case 100290: {
+                GameEngine.getInstance().showDialog(npc.getName(),
+                        "不想上学，只想玩。",
+                        Arrays.asList("告辞"), null);
+                return true;
+            }
+            case 100291: {
+                GameEngine.getInstance().showDialog(npc.getName(),
+                        "我要跟着哥哥，他去哪我也去哪。",
+                        Arrays.asList("告辞"), null);
+                return true;
+            }
             case 100258: {
                 handleYamenGuide(npc);
                 return true;

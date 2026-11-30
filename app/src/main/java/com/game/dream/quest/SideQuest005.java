@@ -30,6 +30,11 @@ public class SideQuest005 implements ISideQuest {
     public static final int QUEST_ID = 8;
     public static final int XIAO_HUA_ID = 100104;
     public static final int XIAO_JU_ID = 100197;
+    public static final int XIAO_LI_ID = 100198;
+    private static final float VILLAGE_XIAO_LI_X = 4320f;
+    private static final float VILLAGE_XIAO_LI_Y = 5520f;
+    private static final float VILLAGE_XIAO_JU_X = 4485f;
+    private static final float VILLAGE_XIAO_JU_Y = 5445f;
     private static final int CHARM_REWARD = 5;
 
     @Override
@@ -70,33 +75,43 @@ public class SideQuest005 implements ISideQuest {
             return;
         }
         QuestInfo quest = QuestSystem.getInstance().getQuestById(QUEST_ID);
-        boolean shouldShowCat = quest != null && quest.isActive() && quest.getStage() == 0;
+        boolean questCatAtEdge = quest != null && quest.isActive() && quest.getStage() == 0;
 
-        List<Npc> withoutCat = new ArrayList<>();
+        List<Npc> withoutVillageCats = new ArrayList<>();
         Npc xiaoHua = null;
         for (Npc npc : npcList) {
-            if (npc.getId() == XIAO_JU_ID) {
+            if (npc.getId() == XIAO_JU_ID || npc.getId() == XIAO_LI_ID) {
                 continue;
             }
             if (npc.getId() == XIAO_HUA_ID) {
                 xiaoHua = npc;
             }
-            withoutCat.add(npc);
+            withoutVillageCats.add(npc);
         }
         npcList.clear();
-        npcList.addAll(withoutCat);
+        npcList.addAll(withoutVillageCats);
 
         if (xiaoHua != null) {
             xiaoHua.setHasQuest(quest == null || !quest.isCompleted());
         }
-        if (shouldShowCat) {
+
+        AnimalNpc xiaoLi = new AnimalNpc(XIAO_LI_ID, "小狸", NpcType.CAT, VILLAGE_XIAO_LI_X, VILLAGE_XIAO_LI_Y);
+        xiaoLi.setCatCoat(AnimalNpc.CatCoat.TABBY_GREY_WHITE);
+        npcList.add(xiaoLi);
+
+        if (questCatAtEdge) {
             long seed = quest != null && quest.getAcceptTime() > 0
                     ? quest.getAcceptTime()
                     : System.currentTimeMillis();
             float[] pos = pickEdgePosition(seed);
-            AnimalNpc cat = new AnimalNpc(XIAO_JU_ID, "小橘", NpcType.CAT, pos[0], pos[1]);
-            cat.setHasQuest(true);
-            npcList.add(cat);
+            AnimalNpc xiaoJuLost = new AnimalNpc(XIAO_JU_ID, "小橘", NpcType.CAT, pos[0], pos[1]);
+            xiaoJuLost.setCatCoat(AnimalNpc.CatCoat.ORANGE_WHITE);
+            xiaoJuLost.setHasQuest(true);
+            npcList.add(xiaoJuLost);
+        } else {
+            AnimalNpc xiaoJuVillage = new AnimalNpc(XIAO_JU_ID, "小橘", NpcType.CAT, VILLAGE_XIAO_JU_X, VILLAGE_XIAO_JU_Y);
+            xiaoJuVillage.setCatCoat(AnimalNpc.CatCoat.ORANGE_WHITE);
+            npcList.add(xiaoJuVillage);
         }
     }
 

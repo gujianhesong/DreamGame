@@ -74,13 +74,13 @@ public class QuestSystem {
         );
         questTemplates.add(quest4);
 
-        // 任务5: 旺财的馈赠
+        // 任务5: 来福的馈赠
         QuestInfo quest5 = new QuestInfo(
                 5,
-                "旺财的馈赠",
-                "旺财看起来很久没很饿的样子，给它买点买点芋子排骨吃吧",
+                "来福的馈赠",
+                "来福看起来很久没很饿的样子，给它买点买点芋子排骨吃吧",
                 1,
-                Arrays.asList("给旺财吃点芋子排骨", "算了，我自己还想吃呢")
+                Arrays.asList("给来福吃点芋子排骨", "算了，我自己还想吃呢")
         );
         questTemplates.add(quest5);
 

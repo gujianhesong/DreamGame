@@ -14,6 +14,30 @@ import java.util.Random;
 
 public class AnimalNpc extends Npc{
 
+    /** 村内小猫花色（仅 {@link NpcType#CAT} 使用） */
+    public enum CatCoat {
+        ORANGE_WHITE,
+        TABBY_GREY_WHITE
+    }
+
+    private CatCoat catCoat = CatCoat.ORANGE_WHITE;
+
+    /** 村内小狗花色（仅 {@link NpcType#DOG} 使用） */
+    public enum DogCoat {
+        TAN,
+        FLOWER_WHITE
+    }
+
+    private DogCoat dogCoat = DogCoat.TAN;
+
+    /** 鹦鹉品种（仅 {@link NpcType#PARROT} 使用） */
+    public enum ParrotKind {
+        SUN_CONURE,
+        BUDGIE_WHITE
+    }
+
+    private ParrotKind parrotKind = ParrotKind.SUN_CONURE;
+
     // 漫步行为
     private float originX, originY;
     private float wanderTargetX, wanderTargetY;
@@ -48,6 +72,8 @@ public class AnimalNpc extends Npc{
             this.size = 65; // 中型动物
         } else if (type == NpcType.DOG) {
             this.size = 55; // 中型动物
+        } else if (type == NpcType.PARROT) {
+            this.size = 50; // 宠物鹦鹉（略大于猫鸡，便于辨认）
         } else if (type == NpcType.CHICKEN || type == NpcType.DUCK || type == NpcType.CAT) {
             this.size = 35; // 小型家禽 / 小猫
         } else {
@@ -62,6 +88,24 @@ public class AnimalNpc extends Npc{
         }
         // 初始随机延迟，避免所有动物同时开始走
         pauseTimer = wanderRand.nextFloat() * 3000;
+    }
+
+    public void setCatCoat(CatCoat coat) {
+        if (type == NpcType.CAT && coat != null) {
+            this.catCoat = coat;
+        }
+    }
+
+    public void setDogCoat(DogCoat coat) {
+        if (type == NpcType.DOG && coat != null) {
+            this.dogCoat = coat;
+        }
+    }
+
+    public void setParrotKind(ParrotKind kind) {
+        if (type == NpcType.PARROT && kind != null) {
+            this.parrotKind = kind;
+        }
     }
 
     /**
@@ -252,10 +296,18 @@ public class AnimalNpc extends Npc{
                 drawDuck(canvas, paint, cx, cy, walkPhase);
                 break;
             case DOG:
-                drawDog(canvas, paint, cx, cy, walkPhase);
+                if (dogCoat == DogCoat.FLOWER_WHITE) {
+                    drawFlowerWhiteDog(canvas, paint, cx, cy, walkPhase);
+                } else {
+                    drawTanDog(canvas, paint, cx, cy, walkPhase);
+                }
                 break;
             case CAT:
-                drawCat(canvas, paint, cx, cy, walkPhase);
+                if (catCoat == CatCoat.TABBY_GREY_WHITE) {
+                    drawTabbyCat(canvas, paint, cx, cy, walkPhase);
+                } else {
+                    drawOrangeWhiteCat(canvas, paint, cx, cy, walkPhase);
+                }
                 break;
             case SHEEP:
                 drawSheep(canvas, paint, cx, cy, walkPhase);
@@ -266,7 +318,99 @@ public class AnimalNpc extends Npc{
             case HORSE:
                 drawHorse(canvas, paint, cx, cy, walkPhase);
                 break;
+            case PARROT:
+                if (parrotKind == ParrotKind.BUDGIE_WHITE) {
+                    drawWhiteBudgie(canvas, paint, cx, cy, walkPhase);
+                } else {
+                    drawSunConure(canvas, paint, cx, cy, walkPhase);
+                }
+                break;
         }
+    }
+
+    /**
+     * 绘制小太阳鹦鹉 - 橙黄头胸、黄腹、绿翅、长尾
+     */
+    private void drawSunConure(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+        float bob = wp * 2;
+        int orange = Color.rgb(245, 118, 38);
+        int yellow = Color.rgb(255, 208, 64);
+        int green = Color.rgb(58, 140, 72);
+        int beak = Color.rgb(40, 32, 28);
+
+        paint.setColor(green);
+        canvas.drawOval(cx - size * 0.22f, cy - size * 0.08f + bob, cx + size * 0.18f, cy + size * 0.22f + bob, paint);
+
+        paint.setColor(yellow);
+        canvas.drawOval(cx - size * 0.2f, cy - size * 0.12f + bob, cx + size * 0.05f, cy + size * 0.15f + bob, paint);
+
+        float headR = size * 0.22f;
+        float headX = cx - size * 0.1f;
+        float headY = cy - size * 0.22f + bob;
+        paint.setColor(orange);
+        canvas.drawCircle(headX, headY, headR, paint);
+
+        paint.setColor(beak);
+        canvas.drawOval(headX - headR * 1.05f, headY - headR * 0.05f,
+                headX - headR * 0.55f, headY + headR * 0.35f, paint);
+
+        paint.setColor(Color.BLACK);
+        canvas.drawCircle(headX + headR * 0.15f, headY - headR * 0.1f, 2f, paint);
+
+        paint.setColor(orange);
+        paint.setStrokeWidth(2.5f);
+        canvas.drawLine(cx + size * 0.1f, cy + bob, cx + size * 0.42f, cy + size * 0.08f + bob, paint);
+        canvas.drawLine(cx + size * 0.42f, cy + size * 0.08f + bob, cx + size * 0.48f, cy - size * 0.18f + bob, paint);
+        paint.setColor(yellow);
+        canvas.drawLine(cx + size * 0.42f, cy + size * 0.08f + bob, cx + size * 0.5f, cy + size * 0.18f + bob, paint);
+
+        paint.setColor(Color.rgb(180, 60, 30));
+        canvas.drawLine(cx - size * 0.05f, cy + size * 0.18f + bob, cx - size * 0.05f + wp * 3, cy + size * 0.35f, paint);
+        canvas.drawLine(cx + size * 0.05f, cy + size * 0.18f + bob, cx + size * 0.05f - wp * 3, cy + size * 0.35f, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    /**
+     * 绘制白色虎皮鹦鹉 - 白羽、淡蓝颊斑、黄嘴、尾端淡蓝
+     */
+    private void drawWhiteBudgie(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+        float bob = wp * 2;
+        int white = Color.rgb(252, 250, 248);
+        int cheek = Color.rgb(168, 210, 235);
+        int tail = Color.rgb(200, 218, 232);
+        int beak = Color.rgb(255, 196, 72);
+
+        paint.setColor(white);
+        canvas.drawOval(cx - size * 0.2f, cy - size * 0.06f + bob, cx + size * 0.12f, cy + size * 0.16f + bob, paint);
+
+        float headR = size * 0.19f;
+        float headX = cx - size * 0.02f;
+        float headY = cy - size * 0.2f + bob;
+        canvas.drawCircle(headX, headY, headR, paint);
+
+        paint.setColor(cheek);
+        canvas.drawCircle(headX - headR * 0.35f, headY + headR * 0.15f, headR * 0.22f, paint);
+        canvas.drawCircle(headX + headR * 0.25f, headY + headR * 0.12f, headR * 0.18f, paint);
+
+        paint.setColor(beak);
+        canvas.drawOval(headX + headR * 0.55f, headY - headR * 0.05f,
+                headX + headR * 1.05f, headY + headR * 0.28f, paint);
+
+        paint.setColor(Color.BLACK);
+        canvas.drawCircle(headX + headR * 0.35f, headY - headR * 0.05f, 1.8f, paint);
+
+        paint.setColor(Color.rgb(96, 96, 104));
+        paint.setStrokeWidth(2f);
+        canvas.drawLine(cx - size * 0.05f, cy + size * 0.02f + bob, cx - size * 0.12f, cy + size * 0.14f + bob, paint);
+
+        paint.setColor(tail);
+        canvas.drawLine(cx + size * 0.05f, cy + size * 0.08f + bob, cx + size * 0.28f, cy + size * 0.02f + bob, paint);
+        canvas.drawLine(cx + size * 0.28f, cy + size * 0.02f + bob, cx + size * 0.32f, cy + size * 0.14f + bob, paint);
+        paint.setStyle(Paint.Style.FILL);
+
+        paint.setColor(white);
+        canvas.drawLine(cx - size * 0.02f, cy + size * 0.14f + bob, cx - size * 0.02f + wp * 2, cy + size * 0.32f, paint);
+        canvas.drawLine(cx + size * 0.04f, cy + size * 0.14f + bob, cx + size * 0.04f - wp * 2, cy + size * 0.32f, paint);
     }
 
     /**
@@ -352,9 +496,9 @@ public class AnimalNpc extends Npc{
     }
 
     /**
-     * 绘制狗 - 四足站立姿态
+     * 绘制狗 - 黄褐色，四足站立姿态
      */
-    private void drawDog(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+    private void drawTanDog(Canvas canvas, Paint paint, float cx, float cy, float wp) {
         float bodyW = size * 0.8f;
         float bodyH = size * 0.6f;
         float legSwing = wp * 5;
@@ -394,22 +538,82 @@ public class AnimalNpc extends Npc{
     }
 
     /**
-     * 绘制橘猫 - 橙色身体、竖耳、翘尾
+     * 绘制花白狗 - 白底、浅褐斑块、四足站立姿态
      */
-    private void drawCat(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+    private void drawFlowerWhiteDog(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+        float bodyW = size * 0.8f;
+        float bodyH = size * 0.6f;
+        float legSwing = wp * 5;
+        int white = Color.rgb(248, 246, 242);
+        int patch = Color.rgb(185, 145, 110);
+        int patchDark = Color.rgb(150, 115, 85);
+
+        paint.setColor(white);
+        canvas.drawRoundRect(cx - bodyW / 2, cy - bodyH / 2, cx + bodyW / 2, cy + bodyH / 3, 10, 10, paint);
+
+        paint.setColor(patch);
+        canvas.drawOval(cx - bodyW / 4, cy - bodyH / 3, cx + bodyW / 3, cy + bodyH / 8, paint);
+        canvas.drawOval(cx + bodyW / 8, cy - bodyH / 5, cx + bodyW / 2 - 4, cy + bodyH / 6, paint);
+
+        float headR = size * 0.3f;
+        float headX = cx - bodyW / 2 - headR / 3;
+        float headY = cy - bodyH / 2;
+        paint.setColor(white);
+        canvas.drawCircle(headX, headY, headR, paint);
+
+        paint.setColor(patch);
+        canvas.drawArc(headX - headR * 0.55f, headY - headR * 0.55f,
+                headX + headR * 0.2f, headY + headR * 0.15f, 200, 110, true, paint);
+        paint.setColor(patchDark);
+        drawTriangle(canvas, headX - headR, headY - headR / 2,
+                headX - headR + 5, headY - headR / 2 + 8,
+                headX - headR + 10, headY - headR / 2, paint);
+
+        paint.setColor(Color.BLACK);
+        canvas.drawCircle(headX - headR / 2, headY - 2, 3, paint);
+        canvas.drawOval(headX - headR - 3, headY + 2,
+                headX - headR + 3, headY + 6, paint);
+
+        paint.setColor(white);
+        canvas.drawRect(cx - bodyW / 2 - 5 + legSwing, cy + bodyH / 3, cx - bodyW / 2 + 5 + legSwing, cy + bodyH / 2 + 8, paint);
+        canvas.drawRect(cx - bodyW / 4 - legSwing, cy + bodyH / 3, cx - bodyW / 4 + 8 - legSwing, cy + bodyH / 2 + 8, paint);
+        canvas.drawRect(cx + bodyW / 4 - 5 + legSwing, cy + bodyH / 3, cx + bodyW / 4 + 5 + legSwing, cy + bodyH / 2 + 8, paint);
+        canvas.drawRect(cx + bodyW / 2 - 10 - legSwing, cy + bodyH / 3, cx + bodyW / 2 - legSwing, cy + bodyH / 2 + 8, paint);
+        paint.setColor(patch);
+        canvas.drawRect(cx - bodyW / 4 - legSwing, cy + bodyH / 2, cx - bodyW / 4 + 4 - legSwing, cy + bodyH / 2 + 8, paint);
+        canvas.drawRect(cx + bodyW / 2 - 8 - legSwing, cy + bodyH / 2, cx + bodyW / 2 - 4 - legSwing, cy + bodyH / 2 + 8, paint);
+
+        paint.setColor(patchDark);
+        paint.setStrokeWidth(4);
+        canvas.drawLine(cx + bodyW / 2, cy - bodyH / 4, cx + bodyW / 2 + 10, cy - bodyH / 2, paint);
+        paint.setStyle(Paint.Style.FILL);
+        canvas.drawCircle(cx + bodyW / 2 + 10, cy - bodyH / 2, 3, paint);
+    }
+
+    /**
+     * 绘制橘白猫 - 橘色主色、白胸白爪、竖耳、翘尾
+     */
+    private void drawOrangeWhiteCat(Canvas canvas, Paint paint, float cx, float cy, float wp) {
         float bodyW = size * 0.75f;
         float bodyH = size * 0.5f;
         float legSwing = wp * 4;
         int orange = Color.rgb(232, 140, 50);
         int darkOrange = Color.rgb(196, 96, 28);
+        int white = Color.rgb(252, 248, 240);
 
         paint.setColor(orange);
         canvas.drawRoundRect(cx - bodyW / 2, cy - bodyH / 2, cx + bodyW / 2, cy + bodyH / 3, 8, 8, paint);
 
+        paint.setColor(white);
+        canvas.drawOval(cx - bodyW / 4, cy - bodyH / 6, cx + bodyW / 5, cy + bodyH / 4, paint);
+
         float headR = size * 0.28f;
         float headX = cx - bodyW / 2 - headR / 4;
         float headY = cy - bodyH / 2;
+        paint.setColor(orange);
         canvas.drawCircle(headX, headY, headR, paint);
+        paint.setColor(white);
+        canvas.drawOval(headX - headR * 0.35f, headY + headR * 0.05f, headX + headR * 0.5f, headY + headR * 0.55f, paint);
 
         paint.setColor(darkOrange);
         drawTriangle(canvas, headX - headR * 0.7f, headY - headR * 0.2f,
@@ -429,8 +633,80 @@ public class AnimalNpc extends Npc{
         canvas.drawRect(cx - bodyW / 6 - legSwing, cy + bodyH / 4, cx - bodyW / 6 + 6 - legSwing, cy + bodyH / 2 + 6, paint);
         canvas.drawRect(cx + bodyW / 8 + legSwing, cy + bodyH / 4, cx + bodyW / 8 + 6 + legSwing, cy + bodyH / 2 + 6, paint);
         canvas.drawRect(cx + bodyW / 2 - 8 - legSwing, cy + bodyH / 4, cx + bodyW / 2 - 2 - legSwing, cy + bodyH / 2 + 6, paint);
+        paint.setColor(white);
+        canvas.drawRect(cx - bodyW / 2 + 1 + legSwing, cy + bodyH / 2 + 1, cx - bodyW / 2 + 4 + legSwing, cy + bodyH / 2 + 6, paint);
+        canvas.drawRect(cx + bodyW / 2 - 6 - legSwing, cy + bodyH / 2 + 1, cx + bodyW / 2 - 3 - legSwing, cy + bodyH / 2 + 6, paint);
 
         paint.setColor(darkOrange);
+        paint.setStrokeWidth(3);
+        paint.setStyle(Paint.Style.STROKE);
+        canvas.drawLine(cx + bodyW / 2 - 2, cy - bodyH / 5, cx + bodyW / 2 + 10, cy - bodyH / 2 - 4, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    /**
+     * 绘制灰白狸花猫 - 灰褐条纹、白胸白爪、竖耳、翘尾
+     */
+    private void drawTabbyCat(Canvas canvas, Paint paint, float cx, float cy, float wp) {
+        float bodyW = size * 0.75f;
+        float bodyH = size * 0.5f;
+        float legSwing = wp * 4;
+        int grey = Color.rgb(120, 115, 108);
+        int darkGrey = Color.rgb(72, 68, 62);
+        int white = Color.rgb(248, 246, 242);
+
+        paint.setColor(grey);
+        canvas.drawRoundRect(cx - bodyW / 2, cy - bodyH / 2, cx + bodyW / 2, cy + bodyH / 3, 8, 8, paint);
+
+        paint.setColor(white);
+        canvas.drawOval(cx - bodyW / 4, cy - bodyH / 6, cx + bodyW / 5, cy + bodyH / 4, paint);
+
+        paint.setColor(darkGrey);
+        paint.setStrokeWidth(2);
+        paint.setStyle(Paint.Style.STROKE);
+        for (int i = 0; i < 3; i++) {
+            float stripeX = cx - bodyW / 4 + i * bodyW / 5;
+            canvas.drawLine(stripeX, cy - bodyH / 3, stripeX + 2, cy + bodyH / 5, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+
+        float headR = size * 0.28f;
+        float headX = cx - bodyW / 2 - headR / 4;
+        float headY = cy - bodyH / 2;
+        paint.setColor(grey);
+        canvas.drawCircle(headX, headY, headR, paint);
+        paint.setColor(white);
+        canvas.drawOval(headX - headR * 0.3f, headY + headR * 0.08f, headX + headR * 0.45f, headY + headR * 0.52f, paint);
+
+        paint.setColor(darkGrey);
+        paint.setStrokeWidth(1.5f);
+        paint.setStyle(Paint.Style.STROKE);
+        canvas.drawLine(headX - headR * 0.5f, headY - headR * 0.35f, headX - headR * 0.15f, headY - headR * 0.5f, paint);
+        canvas.drawLine(headX + headR * 0.1f, headY - headR * 0.5f, headX + headR * 0.45f, headY - headR * 0.35f, paint);
+        paint.setStyle(Paint.Style.FILL);
+
+        drawTriangle(canvas, headX - headR * 0.7f, headY - headR * 0.2f,
+                headX - headR * 0.15f, headY - headR * 0.2f,
+                headX - headR * 0.45f, headY - headR * 1.15f, paint);
+        drawTriangle(canvas, headX + headR * 0.05f, headY - headR * 0.2f,
+                headX + headR * 0.7f, headY - headR * 0.2f,
+                headX + headR * 0.4f, headY - headR * 1.15f, paint);
+
+        paint.setColor(Color.BLACK);
+        canvas.drawCircle(headX - headR * 0.25f, headY - 2, 2.2f, paint);
+        canvas.drawCircle(headX + headR * 0.2f, headY - 2, 2.2f, paint);
+        canvas.drawCircle(headX, headY + headR * 0.25f, 1.8f, paint);
+
+        paint.setColor(grey);
+        canvas.drawRect(cx - bodyW / 2 - 2 + legSwing, cy + bodyH / 4, cx - bodyW / 2 + 5 + legSwing, cy + bodyH / 2 + 6, paint);
+        canvas.drawRect(cx - bodyW / 6 - legSwing, cy + bodyH / 4, cx - bodyW / 6 + 6 - legSwing, cy + bodyH / 2 + 6, paint);
+        canvas.drawRect(cx + bodyW / 8 + legSwing, cy + bodyH / 4, cx + bodyW / 8 + 6 + legSwing, cy + bodyH / 2 + 6, paint);
+        canvas.drawRect(cx + bodyW / 2 - 8 - legSwing, cy + bodyH / 4, cx + bodyW / 2 - 2 - legSwing, cy + bodyH / 2 + 6, paint);
+        paint.setColor(white);
+        canvas.drawRect(cx - bodyW / 2 + 1 + legSwing, cy + bodyH / 2 + 1, cx - bodyW / 2 + 4 + legSwing, cy + bodyH / 2 + 6, paint);
+        canvas.drawRect(cx + bodyW / 2 - 6 - legSwing, cy + bodyH / 2 + 1, cx + bodyW / 2 - 3 - legSwing, cy + bodyH / 2 + 6, paint);
+
+        paint.setColor(darkGrey);
         paint.setStrokeWidth(3);
         paint.setStyle(Paint.Style.STROKE);
         canvas.drawLine(cx + bodyW / 2 - 2, cy - bodyH / 5, cx + bodyW / 2 + 10, cy - bodyH / 2 - 4, paint);

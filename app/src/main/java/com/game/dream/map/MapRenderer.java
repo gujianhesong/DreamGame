@@ -196,7 +196,7 @@ public class MapRenderer {
             case RIVER:     baseR = 50;  baseG = 120; baseB = 220; break;
             case MOUNTAIN:  baseR = 110; baseG = 100; baseB = 90;  break;
             case BRIDGE:    baseR = 160; baseG = 140; baseB = 100; break;
-            case FARMLAND:  baseR = 180; baseG = 200; baseB = 100; break;
+            case FARMLAND:  baseR = 194; baseG = 158; baseB = 96; break;
             case CITY_ROAD: baseR = 190; baseG = 180; baseB = 160; break;
             case CITY_WALL: baseR = 100; baseG = 95;  baseB = 90;  break;
             case SAND:      baseR = 235; baseG = 215; baseB = 160; break;
@@ -778,25 +778,20 @@ public class MapRenderer {
     }
 
     /**
-     * Farmland: crop rows, scarecrow marks
+     * Farmland: 土黄肌理（作物由 FarmlandDrawSystem 叠绘）
      */
     private void drawFarmlandDeco(Canvas canvas, Paint paint, java.util.Random rng,
                                   int sx, int sy, float cx, float cy) {
-        // Crop rows (horizontal lines)
-        int rows = 2 + rng.nextInt(2);
-        for (int i = 0; i < rows; i++) {
-            float ry = sy + 3 + (tileSize - 6) * (i + 1) / (rows + 1);
-            paint.setColor(Color.argb(60, 120, 160, 50));
-            paint.setStrokeWidth(1);
-            canvas.drawLine(sx + 2, ry, sx + tileSize - 2, ry, paint);
-        }
-        // Small crop dots
-        int dots = 2 + rng.nextInt(3);
+        int dots = 2 + rng.nextInt(2);
         for (int i = 0; i < dots; i++) {
-            float dx = sx + 3 + rng.nextInt(tileSize - 6);
-            float dy = sy + 3 + rng.nextInt(tileSize - 6);
-            paint.setColor(Color.argb(80, 180, 200, 60));
-            canvas.drawCircle(dx, dy, 1, paint);
+            float dx = sx + 3 + rng.nextInt(Math.max(1, tileSize - 6));
+            float dy = sy + 3 + rng.nextInt(Math.max(1, tileSize - 6));
+            paint.setColor(Color.argb(55, 120, 95, 55));
+            canvas.drawCircle(dx, dy, 1.2f, paint);
+        }
+        if (rng.nextInt(3) == 0) {
+            paint.setColor(Color.argb(40, 215, 185, 125));
+            canvas.drawRect(sx + 2, sy + 2, sx + tileSize - 2, sy + tileSize / 2, paint);
         }
     }
 
@@ -1527,7 +1522,7 @@ public class MapRenderer {
             case RIVER:     return new int[]{50, 120, 220};
             case MOUNTAIN:  return new int[]{110, 100, 90};
             case BRIDGE:    return new int[]{160, 140, 100};
-            case FARMLAND:  return new int[]{180, 200, 100};
+            case FARMLAND:  return new int[]{194, 158, 96};
             case CITY_ROAD: return new int[]{190, 180, 160};
             case CITY_WALL: return new int[]{100, 95, 90};
             case SAND:      return new int[]{235, 215, 160};

@@ -60,6 +60,7 @@ import com.game.dream.map.MapContentManager;
 import com.game.dream.map.MazeGenerator;
 import com.game.dream.map.NetherworldMapGenerator;
 import com.game.dream.map.UnderwaterMazeGenerator;
+import com.game.dream.map.farmland.FarmlandDrawSystem;
 import com.game.dream.map.pond.PondFishSystem;
 import com.game.dream.npc.AnimalNpc;
 import com.game.dream.npc.Npc;
@@ -2072,6 +2073,10 @@ public class GameEngine {
 
         if (PondFishSystem.getInstance().hasPonds()) {
             PondFishSystem.getInstance().drawWaterSurfaces(canvas, cameraX, cameraY, screenWidth, screenHeight);
+        }
+
+        if (FarmlandDrawSystem.getInstance().hasFields()) {
+            FarmlandDrawSystem.getInstance().draw(canvas, cameraX, cameraY, screenWidth, screenHeight);
         }
 
         // Draw day-night overlay (after map, before player, 与 update() 保持一致：海底/海底迷宫/地府/幻境关闭)

@@ -27,6 +27,9 @@ import com.game.dream.map.NetherworldRenderer;
 import com.game.dream.map.UnderwaterMazeGenerator;
 import com.game.dream.map.UnderwaterMazeRenderer;
 import com.game.dream.map.VillageRenderer;
+import com.game.dream.map.farmland.FarmlandDrawSystem;
+import com.game.dream.map.farmland.FarmlandFeatureGenerator;
+import com.game.dream.map.farmland.FarmlandInstance;
 import com.game.dream.map.pond.PondFeatureGenerator;
 import com.game.dream.map.pond.PondFishSystem;
 import com.game.dream.map.pond.PondInstance;
@@ -174,6 +177,7 @@ public class MapSystem {
             curMapInfo = findMap;
             currentMapId = mapId;
             PondFishSystem.getInstance().clear();
+            FarmlandDrawSystem.getInstance().clear();
             // 幻境、万妖台为临时副本，不写入存档地图ID
             if (mapId != MAP_ID_ILLUSION_REALM && mapId != MAP_ID_MONSTER_GALLERY) {
                 RoleSystem.getInstance().getRoleInfo().setMapId(mapId);
@@ -525,6 +529,9 @@ public class MapSystem {
                     java.util.List<com.game.dream.map.pond.PondInstance> scenicPonds =
                             com.game.dream.map.pond.PondFeatureGenerator.applyToMap(mapId, mapData);
                     PondFishSystem.getInstance().init(scenicPonds);
+                    java.util.List<FarmlandInstance> farmlands =
+                            FarmlandFeatureGenerator.applyToMap(mapId, mapData);
+                    FarmlandDrawSystem.getInstance().init(farmlands);
                 }
             }
         }
@@ -855,6 +862,7 @@ public class MapSystem {
      */
     public void loadJinlingFromData(int[][] generatedMapData) {
         PondFishSystem.getInstance().clear();
+        FarmlandDrawSystem.getInstance().clear();
         currentMapId = MAP_ID_JIN_LING;
         RoleSystem.getInstance().getRoleInfo().setMapId(MAP_ID_JIN_LING);
 
@@ -946,6 +954,10 @@ public class MapSystem {
         java.util.List<PondInstance> scenicPonds =
                 PondFeatureGenerator.applyToMap(MAP_ID_JIN_LING, mapData);
         PondFishSystem.getInstance().init(scenicPonds);
+
+        java.util.List<FarmlandInstance> farmlands =
+                FarmlandFeatureGenerator.applyToMap(MAP_ID_JIN_LING, mapData);
+        FarmlandDrawSystem.getInstance().init(farmlands);
 
         // 清除其他渲染器
         mazeRenderer = null;

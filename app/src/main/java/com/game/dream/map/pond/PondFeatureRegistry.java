@@ -40,13 +40,15 @@ public final class PondFeatureRegistry {
         return list;
     }
 
-    /** 清溪村外草地（避开中间村庄安全区约 3333~6666） */
+    /**
+     * 清溪村观赏池塘：放在地图四角，避开村外农田带（约 x/y 2814~7190）
+     */
     private static List<PondPlacement> qingXiPlacements(int mapId) {
         List<PondPlacement> list = new ArrayList<>();
-        list.add(new PondPlacement(mapId, 2600, 4500, 21001, 14, 22, 6, 11));
-        list.add(new PondPlacement(mapId, 7400, 5200, 21002, 15, 23, 6, 11));
-        list.add(new PondPlacement(mapId, 5000, 2100, 21003, 13, 21, 5, 10));
-        list.add(new PondPlacement(mapId, 5100, 8000, 21004, 14, 22, 6, 11));
+        list.add(new PondPlacement(mapId, 1300, 1300, 21001, 14, 22, 6, 11));
+        list.add(new PondPlacement(mapId, 8700, 1300, 21002, 15, 23, 6, 11));
+        list.add(new PondPlacement(mapId, 1300, 8700, 21003, 13, 21, 5, 10));
+        list.add(new PondPlacement(mapId, 8700, 8700, 21004, 14, 22, 6, 11));
         return list;
     }
 }

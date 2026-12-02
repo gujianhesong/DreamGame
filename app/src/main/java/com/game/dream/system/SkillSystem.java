@@ -44,7 +44,7 @@ public class SkillSystem {
 
     private void initMainSkills() {
         playerMainSkills.add(new SkillInfo(SkillType.MAIN_DunXing, 1, 1, 30, "遁形", "施展遁形之术，瞬间返回清溪村"));
-        playerMainSkills.add(new SkillInfo(SkillType.MAIN_SwordQi, 0, 10, 1, "剑气", "挥剑发出一道剑气。冷却短、耗蓝少，适合中距离点射。升级加快飞行速度并略微缩短冷却，高等级可少量穿透。"));
+        playerMainSkills.add(new SkillInfo(SkillType.MAIN_SwordQi, 0, 10, 0, "剑气", "挥剑发出一道剑气。冷却短、耗蓝少，适合中距离点射。升级加快飞行速度并略微缩短冷却，高等级可少量穿透。"));
         playerMainSkills.add(new SkillInfo(SkillType.MAIN_FIREBALL, 0, 10, 3, "火云术", "发射火焰对敌人造成伤害"));
         playerMainSkills.add(new SkillInfo(SkillType.MAIN_ICE_BOLT, 0, 10, 4, "寒冰术", "发射寒冰对敌人造成伤害"));
         playerMainSkills.add(new SkillInfo(SkillType.MAIN_LIGHTNING, 0, 10, 5, "雷击术", "发射几道闪电对敌人造成伤害"));
@@ -363,7 +363,7 @@ public class SkillSystem {
         } else {
             int costMagic = 20;
             if (skill.getSkillType() == SkillType.MAIN_SwordQi) {
-                costMagic = 8;
+                costMagic = 4;
             } else if (skill.getSkillType() == SkillType.MAIN_WanJianGuiZong) {
                 costMagic = 40;
             } else if (skill.getSkillType() == SkillType.MAIN_MiaoShouHuiChun) {
@@ -479,23 +479,9 @@ public class SkillSystem {
     }
 
     private float[] aimSwordQi(Player player, float range) {
-        float baseAngle;
-        switch (player.getFacingDirection()) {
-            case 1:
-                baseAngle = (float) -Math.PI / 2f;
-                break;
-            case 2:
-                baseAngle = (float) Math.PI;
-                break;
-            case 3:
-                baseAngle = 0f;
-                break;
-            default:
-                baseAngle = (float) Math.PI / 2f;
-                break;
-        }
-        float fx = (float) Math.cos(baseAngle);
-        float fy = (float) Math.sin(baseAngle);
+        float[] aimDir = player.getAimDirectionUnit();
+        float fx = aimDir[0];
+        float fy = aimDir[1];
         float coneCos = (float) Math.cos(Math.toRadians(40));
 
         Enemy best = null;

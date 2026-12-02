@@ -58,11 +58,11 @@ public class SkillInfo {
         return cooldownSeconds;
     }
 
-    /** 实际冷却毫秒。剑气随等级从 1 秒降到不低于 0.6 秒。 */
+    /** 实际冷却毫秒。剑气 1 级 0.5 秒，10 级 0.3 秒，中间线性缩短。 */
     public long getCooldownMillis() {
         if (skillType == SkillType.MAIN_SwordQi) {
-            int lv = Math.max(1, level);
-            return Math.max(600L, 1000L - (lv - 1) * 400L / 9L);
+            int lv = Math.max(1, Math.min(level, 10));
+            return 500L - (lv - 1) * 200L / 9L;
         }
         return Math.max(0, cooldownSeconds) * 1000L;
     }

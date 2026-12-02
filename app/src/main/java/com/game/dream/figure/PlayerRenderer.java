@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 
 import com.game.dream.bean.EquipItemInfo;
 import com.game.dream.item.EquipmentItem;
@@ -13,6 +14,17 @@ import com.game.dream.system.ItemSystem;
  * Renderer for player character - handles all drawing logic
  */
 public class PlayerRenderer {
+
+    /** 身形比例（相对原稿，×scale 像素） */
+    private static final float FIG_LEG_TOP = 18f;
+    private static final float FIG_LEG_BOTTOM = 30f;
+    private static final float FIG_SHOE_TOP = 28f;
+    private static final float FIG_SHOE_BOTTOM = 31f;
+    private static final float FIG_ROBE_TOP = -11f;
+    private static final float FIG_ROBE_BOTTOM = 22f;
+    private static final float FIG_ROBE_HEM = 24f;
+    private static final float FIG_ROBE_SHADOW_B = 23f;
+    private static final float FIG_HEAD_CY = -17.5f;
 
     private Player player;
 
@@ -266,43 +278,43 @@ public class PlayerRenderer {
         if (isMoving && !isAttacking) {
             // Walking - legs move
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset + legOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset - legOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset + legOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset - legOffset, paint);
 
             // Shoes
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset + legOffset,
-                    cx, cy + 23 * scale + bobOffset + legOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset + legOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset + legOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset - legOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset - legOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset - legOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset - legOffset,
                     2 * scale, 2 * scale, paint);
         } else {
             // Idle or attacking - standing still
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
 
             // Shoes
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset,
-                    cx, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
         }
 
         // === BODY (Robes) with breathing effect ===
         Path robeBody = new Path();
-        robeBody.moveTo(cx - 12 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 12 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 14 * scale * breathScale, cy + 16 * scale + bobOffset);
-        robeBody.quadTo(cx, cy + 18 * scale + bobOffset, cx - 14 * scale * breathScale, cy + 16 * scale + bobOffset);
+        robeBody.moveTo(cx - 12 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 12 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 14 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
+        robeBody.quadTo(cx, cy + FIG_ROBE_HEM * scale + bobOffset, cx - 14 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
         robeBody.close();
 
         paint.setColor(Color.rgb(255, 255, 255));
@@ -310,10 +322,10 @@ public class PlayerRenderer {
 
         // Robe shadow
         Path robeShadow = new Path();
-        robeShadow.moveTo(cx - 12 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeShadow.lineTo(cx, cy - 8 * scale + bobOffset);
-        robeShadow.lineTo(cx, cy + 17 * scale + bobOffset);
-        robeShadow.lineTo(cx - 14 * scale * breathScale, cy + 16 * scale + bobOffset);
+        robeShadow.moveTo(cx - 12 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeShadow.lineTo(cx, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeShadow.lineTo(cx, cy + FIG_ROBE_SHADOW_B * scale + bobOffset);
+        robeShadow.lineTo(cx - 14 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
         robeShadow.close();
 
         paint.setColor(Color.argb(30, 0, 0, 100));
@@ -432,8 +444,7 @@ public class PlayerRenderer {
             drawSwordInHand(canvas, paint, handX, handY, scale, 0.5f); // Idle pose
         }
 
-        // === HEAD ===
-        // Draw hair FIRST (behind face)
+        // === HEAD（沿用改版前正面造型）===
         Path hair = new Path();
         hair.moveTo(cx - 9 * scale * breathScale, cy - 17 * scale + bobOffset * 0.5f);
         hair.quadTo(cx - 11 * scale, cy - 23 * scale + bobOffset * 0.3f, cx - 7 * scale, cy - 25 * scale + bobOffset * 0.3f);
@@ -452,13 +463,11 @@ public class PlayerRenderer {
         paint.setColor(Color.rgb(33, 33, 33));
         canvas.drawPath(hair, paint);
 
-        // Draw face SECOND (on top of hair)
         paint.reset();
         paint.setAntiAlias(true);
         paint.setColor(Color.rgb(255, 224, 178));
         canvas.drawCircle(cx, cy - 15 * scale + bobOffset * 0.5f, 9 * scale * breathScale, paint);
 
-        // Hair highlight (on top)
         Path hairHighlight = new Path();
         hairHighlight.moveTo(cx - 5 * scale, cy - 23 * scale + bobOffset * 0.3f);
         hairHighlight.quadTo(cx, cy - 25 * scale + bobOffset * 0.3f, cx + 5 * scale, cy - 23 * scale + bobOffset * 0.3f);
@@ -470,19 +479,15 @@ public class PlayerRenderer {
         canvas.drawPath(hairHighlight, paint);
 
         int walkCycle = player.getWalkCycle();
-        // Eyes with blinking effect (idle only)
         if (!isMoving && !isAttacking && (walkCycle % 120 < 115)) {
-            // Eyes open
             paint.setColor(Color.rgb(33, 33, 33));
             canvas.drawCircle(cx - 3.5f * scale, cy - 15 * scale + bobOffset * 0.5f, 1.5f * scale, paint);
             canvas.drawCircle(cx + 3.5f * scale, cy - 15 * scale + bobOffset * 0.5f, 1.5f * scale, paint);
 
-            // Eye highlights
             paint.setColor(Color.WHITE);
             canvas.drawCircle(cx - 3 * scale, cy - 15.5f * scale + bobOffset * 0.5f, 0.7f * scale, paint);
             canvas.drawCircle(cx + 4 * scale, cy - 15.5f * scale + bobOffset * 0.5f, 0.7f * scale, paint);
         } else if (!isMoving && !isAttacking) {
-            // Blinking - eyes closed
             paint.setStrokeWidth(1.5f * scale);
             paint.setColor(Color.rgb(33, 33, 33));
             canvas.drawLine(cx - 5 * scale, cy - 15 * scale + bobOffset * 0.5f,
@@ -491,7 +496,6 @@ public class PlayerRenderer {
                     cx + 5 * scale, cy - 15 * scale + bobOffset * 0.5f, paint);
             paint.setStrokeWidth(1);
         } else {
-            // Walking or attacking - eyes always open
             paint.setColor(Color.rgb(33, 33, 33));
             canvas.drawCircle(cx - 3.5f * scale, cy - 15 * scale + bobOffset * 0.5f, 1.5f * scale, paint);
             canvas.drawCircle(cx + 3.5f * scale, cy - 15 * scale + bobOffset * 0.5f, 1.5f * scale, paint);
@@ -501,7 +505,6 @@ public class PlayerRenderer {
             canvas.drawCircle(cx + 4 * scale, cy - 15.5f * scale + bobOffset * 0.5f, 0.7f * scale, paint);
         }
 
-        // Eyebrows
         paint.setStrokeWidth(1.5f * scale);
         paint.setColor(Color.rgb(33, 33, 33));
         canvas.drawLine(cx - 5 * scale, cy - 17.5f * scale + bobOffset * 0.5f,
@@ -510,7 +513,6 @@ public class PlayerRenderer {
                 cx + 5 * scale, cy - 17.5f * scale + bobOffset * 0.5f, paint);
         paint.setStrokeWidth(1);
 
-        // Mouth
         paint.setStrokeWidth(1.2f * scale);
         paint.setColor(Color.rgb(200, 100, 100));
         canvas.drawArc(cx - 3 * scale, cy - 12 * scale + bobOffset * 0.5f,
@@ -518,7 +520,6 @@ public class PlayerRenderer {
                 200, 140, false, paint);
         paint.setStrokeWidth(1);
 
-        // Jade ornament
         paint.setColor(Color.rgb(76, 175, 80));
         canvas.drawCircle(cx + 8.5f * scale, cy - 18.5f * scale + bobOffset * 0.3f, 1.5f * scale, paint);
     }
@@ -535,40 +536,40 @@ public class PlayerRenderer {
         // Similar structure - implement idle animations for back view
         if (isMoving && !isAttacking) {
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset + legOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset - legOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset + legOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset - legOffset, paint);
 
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset + legOffset,
-                    cx, cy + 23 * scale + bobOffset + legOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset + legOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset + legOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset - legOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset - legOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset - legOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset - legOffset,
                     2 * scale, 2 * scale, paint);
         } else {
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
 
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset,
-                    cx, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
         }
 
         // Body with breathing
         Path robeBody = new Path();
-        robeBody.moveTo(cx - 12 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 12 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 14 * scale * breathScale, cy + 16 * scale + bobOffset);
-        robeBody.quadTo(cx, cy + 18 * scale + bobOffset, cx - 14 * scale * breathScale, cy + 16 * scale + bobOffset);
+        robeBody.moveTo(cx - 12 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 12 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 14 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
+        robeBody.quadTo(cx, cy + FIG_ROBE_HEM * scale + bobOffset, cx - 14 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
         robeBody.close();
 
         paint.setColor(Color.rgb(255, 255, 255));
@@ -576,7 +577,7 @@ public class PlayerRenderer {
 
         // Back detail
         paint.setColor(Color.argb(20, 0, 0, 100));
-        canvas.drawLine(cx, cy - 8 * scale + bobOffset, cx, cy + 16 * scale + bobOffset, paint);
+        canvas.drawLine(cx, cy + FIG_ROBE_TOP * scale + bobOffset, cx, cy + FIG_ROBE_BOTTOM * scale + bobOffset, paint);
 
         // Blue sash
         paint.setColor(Color.rgb(30, 136, 229));
@@ -683,27 +684,33 @@ public class PlayerRenderer {
             drawSwordInHand(canvas, paint, handX, handY, scale, 0.5f); // Idle pose
         }
 
-        // Head (back view)
-        paint.setColor(Color.rgb(33, 33, 33));
-        canvas.drawCircle(cx, cy - 15 * scale + bobOffset * 0.5f, 9 * scale * breathScale, paint);
+        // Head (back view)：后脑勺整片头发，避免露出头皮
+        float headCy = cy + FIG_HEAD_CY * scale + bobOffset * 0.5f;
+        float headR = 9 * scale * breathScale;
+        float hairBob = bobOffset * 0.3f;
 
-        // Long flowing hair (back view)
+        paint.reset();
+        paint.setAntiAlias(true);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.rgb(33, 33, 33));
+
+        canvas.drawCircle(cx, headCy, headR * 1.02f, paint);
+
         Path hair = new Path();
-        hair.moveTo(cx - 9 * scale, cy - 18 * scale + bobOffset * 0.3f);
-        hair.quadTo(cx, cy - 26 * scale + bobOffset * 0.3f, cx + 9 * scale, cy - 18 * scale + bobOffset * 0.3f);
-        hair.lineTo(cx + 11 * scale, cy - 8 * scale + bobOffset * 0.3f);
-        hair.quadTo(cx, cy - 10 * scale + bobOffset * 0.3f, cx - 11 * scale, cy - 8 * scale + bobOffset * 0.3f);
+        hair.moveTo(cx - headR * 1.2f, headCy - headR * 0.35f + hairBob);
+        hair.quadTo(cx, headCy - headR * 1.65f + hairBob, cx + headR * 1.2f, headCy - headR * 0.35f + hairBob);
+        hair.lineTo(cx + headR * 1.22f, headCy + headR * 1.15f + hairBob);
+        hair.quadTo(cx, headCy + headR * 0.95f + hairBob, cx - headR * 1.22f, headCy + headR * 1.15f + hairBob);
         hair.close();
         canvas.drawPath(hair, paint);
 
-        // Hair strands flowing down
         paint.setStrokeWidth(3 * scale);
-        canvas.drawLine(cx - 5 * scale, cy - 10 * scale + bobOffset * 0.3f,
-                cx - 6 * scale, cy + 5 * scale + bobOffset * 0.3f, paint);
-        canvas.drawLine(cx, cy - 10 * scale + bobOffset * 0.3f,
-                cx, cy + 7 * scale + bobOffset * 0.3f, paint);
-        canvas.drawLine(cx + 5 * scale, cy - 10 * scale + bobOffset * 0.3f,
-                cx + 6 * scale, cy + 5 * scale + bobOffset * 0.3f, paint);
+        canvas.drawLine(cx - headR * 0.55f, headCy - headR * 0.05f + hairBob,
+                cx - headR * 0.65f, headCy + headR * 1.05f + hairBob, paint);
+        canvas.drawLine(cx, headCy - headR * 0.05f + hairBob,
+                cx, headCy + headR * 1.2f + hairBob, paint);
+        canvas.drawLine(cx + headR * 0.55f, headCy - headR * 0.05f + hairBob,
+                cx + headR * 0.65f, headCy + headR * 1.05f + hairBob, paint);
         paint.setStrokeWidth(1);
     }
 
@@ -728,40 +735,40 @@ public class PlayerRenderer {
         // Legs
         if (isMoving && !isAttacking) {
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset + legOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset - legOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset + legOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset - legOffset, paint);
 
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset + legOffset,
-                    cx, cy + 23 * scale + bobOffset + legOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset + legOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset + legOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset - legOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset - legOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset - legOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset - legOffset,
                     2 * scale, 2 * scale, paint);
         } else {
             paint.setColor(Color.rgb(240, 240, 240));
-            canvas.drawRect(cx - 7 * scale, cy + 15 * scale + bobOffset,
-                    cx - 1 * scale, cy + 22 * scale + bobOffset, paint);
-            canvas.drawRect(cx + 1 * scale, cy + 15 * scale + bobOffset,
-                    cx + 7 * scale, cy + 22 * scale + bobOffset, paint);
+            canvas.drawRect(cx - 7 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx - 1 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
+            canvas.drawRect(cx + 1 * scale, cy + FIG_LEG_TOP * scale + bobOffset,
+                    cx + 7 * scale, cy + FIG_LEG_BOTTOM * scale + bobOffset, paint);
 
             paint.setColor(Color.rgb(62, 39, 35));
-            canvas.drawRoundRect(cx - 8 * scale, cy + 20 * scale + bobOffset,
-                    cx, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx - 8 * scale, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
-            canvas.drawRoundRect(cx, cy + 20 * scale + bobOffset,
-                    cx + 8 * scale, cy + 23 * scale + bobOffset,
+            canvas.drawRoundRect(cx, cy + FIG_SHOE_TOP * scale + bobOffset,
+                    cx + 8 * scale, cy + FIG_SHOE_BOTTOM * scale + bobOffset,
                     2 * scale, 2 * scale, paint);
         }
 
         // Body
         Path robeBody = new Path();
-        robeBody.moveTo(cx - 10 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 10 * scale * breathScale, cy - 8 * scale + bobOffset);
-        robeBody.lineTo(cx + 12 * scale * breathScale, cy + 16 * scale + bobOffset);
-        robeBody.quadTo(cx, cy + 18 * scale + bobOffset, cx - 12 * scale * breathScale, cy + 16 * scale + bobOffset);
+        robeBody.moveTo(cx - 10 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 10 * scale * breathScale, cy + FIG_ROBE_TOP * scale + bobOffset);
+        robeBody.lineTo(cx + 12 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
+        robeBody.quadTo(cx, cy + FIG_ROBE_HEM * scale + bobOffset, cx - 12 * scale * breathScale, cy + FIG_ROBE_BOTTOM * scale + bobOffset);
         robeBody.close();
 
         paint.setColor(Color.rgb(255, 255, 255));
@@ -769,7 +776,7 @@ public class PlayerRenderer {
 
         // Side shadow
         paint.setColor(Color.argb(20, 0, 0, 100));
-        canvas.drawLine(cx, cy - 8 * scale + bobOffset, cx, cy + 16 * scale + bobOffset, paint);
+        canvas.drawLine(cx, cy + FIG_ROBE_TOP * scale + bobOffset, cx, cy + FIG_ROBE_BOTTOM * scale + bobOffset, paint);
 
         // Blue sash
         paint.setColor(Color.rgb(30, 136, 229));
@@ -876,36 +883,72 @@ public class PlayerRenderer {
             drawSwordInHand(canvas, paint, handX, handY, scale, 0.5f); // Idle pose
         }
 
-        // Head (side profile)
+        // Head (side profile)：先发后发再脸，避免露出头皮
+        float headCx = cx + 2 * scale;
+        float headCy = cy + FIG_HEAD_CY * scale + bobOffset * 0.5f;
+        float headR = 9 * scale * breathScale;
+        float hairBob = bobOffset * 0.3f;
+
+        paint.reset();
+        paint.setAntiAlias(true);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.rgb(33, 33, 33));
+
+        Path hairCap = new Path();
+        hairCap.moveTo(headCx - headR * 1.25f, headCy + headR * 0.2f);
+        hairCap.quadTo(headCx - headR * 0.55f, headCy - headR * 1.6f, headCx + headR * 0.45f, headCy - headR * 1.38f);
+        hairCap.quadTo(headCx + headR * 1.2f, headCy - headR * 0.9f, headCx + headR * 1.08f, headCy + headR * 0.42f);
+        hairCap.quadTo(headCx + headR * 0.15f, headCy + headR * 0.55f, headCx - headR * 1.0f, headCy + headR * 0.48f);
+        hairCap.close();
+        canvas.drawPath(hairCap, paint);
+
         paint.setColor(Color.rgb(255, 224, 178));
-        canvas.drawCircle(cx + 2 * scale, cy - 15 * scale + bobOffset * 0.5f, 9 * scale * breathScale, paint);
+        canvas.drawCircle(headCx, headCy, headR, paint);
 
-        // Hair (side view)
-        Path hair = new Path();
-        hair.moveTo(cx - 5 * scale, cy - 18 * scale + bobOffset * 0.3f);
-        hair.quadTo(cx + 2 * scale, cy - 26 * scale + bobOffset * 0.3f, cx + 10 * scale, cy - 18 * scale + bobOffset * 0.3f);
-        hair.lineTo(cx + 11 * scale, cy - 10 * scale + bobOffset * 0.3f);
-        hair.quadTo(cx + 2 * scale, cy - 12 * scale + bobOffset * 0.3f, cx - 6 * scale, cy - 10 * scale + bobOffset * 0.3f);
-        hair.close();
-        canvas.drawPath(hair, paint);
+        // 脸圆会盖住后发，再铺一层后脑勺发片（朝右时后脑在左侧）
+        Path hairBackOver = new Path();
+        RectF headOval = new RectF(
+                headCx - headR, headCy - headR, headCx + headR, headCy + headR);
+        hairBackOver.arcTo(headOval, 95f, 175f, true);
+        hairBackOver.lineTo(headCx, headCy);
+        hairBackOver.close();
+        paint.setColor(Color.rgb(33, 33, 33));
+        canvas.drawPath(hairBackOver, paint);
 
-        // Hair flowing back
+        Path hairBackFill = new Path();
+        hairBackFill.moveTo(headCx - headR * 1.18f, headCy - headR * 0.95f + hairBob);
+        hairBackFill.quadTo(headCx - headR * 0.55f, headCy - headR * 1.5f + hairBob, headCx - headR * 0.15f, headCy - headR * 0.85f + hairBob);
+        hairBackFill.quadTo(headCx - headR * 1.05f, headCy - headR * 0.2f + hairBob, headCx - headR * 1.22f, headCy + headR * 0.55f + hairBob);
+        hairBackFill.quadTo(headCx - headR * 0.95f, headCy + headR * 0.35f + hairBob, headCx - headR * 1.18f, headCy - headR * 0.95f + hairBob);
+        hairBackFill.close();
+        canvas.drawPath(hairBackFill, paint);
+
+        Path hairFront = new Path();
+        hairFront.moveTo(headCx - headR * 0.9f, headCy - headR * 0.05f + hairBob * 0.2f);
+        hairFront.quadTo(headCx + headR * 0.1f, headCy - headR * 1.42f + hairBob, headCx + headR * 1.05f, headCy - headR * 0.72f + hairBob);
+        hairFront.lineTo(headCx + headR * 1.06f, headCy - headR * 0.08f + hairBob);
+        hairFront.quadTo(headCx + headR * 0.12f, headCy - headR * 0.38f + hairBob, headCx - headR * 0.5f, headCy - headR * 0.12f + hairBob);
+        hairFront.close();
+        paint.setColor(Color.rgb(33, 33, 33));
+        canvas.drawPath(hairFront, paint);
+
         paint.setStrokeWidth(2.5f * scale);
-        paint.setColor(Color.rgb(33, 33, 33));
-        canvas.drawLine(cx - 4 * scale, cy - 12 * scale + bobOffset * 0.3f,
-                cx - 10 * scale, cy - 5 * scale + bobOffset * 0.3f, paint);
-        canvas.drawLine(cx - 3 * scale, cy - 11 * scale + bobOffset * 0.3f,
-                cx - 9 * scale, cy - 3 * scale + bobOffset * 0.3f, paint);
+        canvas.drawLine(headCx - headR * 0.55f, headCy - headR * 0.15f + hairBob,
+                headCx - headR * 1.15f, headCy + headR * 0.75f + hairBob, paint);
+        canvas.drawLine(headCx - headR * 0.45f, headCy - headR * 0.05f + hairBob,
+                headCx - headR * 1.0f, headCy + headR * 0.95f + hairBob, paint);
         paint.setStrokeWidth(1);
 
-        // Face details
+        paint.setStyle(Paint.Style.FILL);
         paint.setColor(Color.rgb(33, 33, 33));
-        canvas.drawCircle(cx + 5 * scale, cy - 15 * scale + bobOffset * 0.5f, 1.5f * scale, paint);
+        canvas.drawCircle(headCx + headR * 0.35f, headCy + headR * 0.02f, 1.5f * scale, paint);
 
+        paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1.5f * scale);
-        canvas.drawLine(cx + 3 * scale, cy - 17.5f * scale + bobOffset * 0.5f,
-                cx + 7 * scale, cy - 17 * scale + bobOffset * 0.5f, paint);
+        canvas.drawLine(headCx + headR * 0.1f, headCy - headR * 0.28f + hairBob * 0.5f,
+                headCx + headR * 0.5f, headCy - headR * 0.22f + hairBob * 0.5f, paint);
         paint.setStrokeWidth(1);
+        paint.setStyle(Paint.Style.FILL);
 
         // Sword on back (side view)
         if (!isAttacking || attackProgress < 0.2f || attackProgress > 0.6f) {

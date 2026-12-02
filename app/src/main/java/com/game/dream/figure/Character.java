@@ -77,8 +77,12 @@ public abstract class Character {
         // 1. 阴影
         float cx = screenX;
         float cy = screenY;
+        float shadowDown = getGroundShadowYShift();
         paint.setColor(Color.argb(40, 0, 0, 0));
-        canvas.drawOval(cx - size * 0.5f, cy + size * 0.2f, cx + size * 0.5f, cy + size * 0.8f, paint);
+        canvas.drawOval(
+                cx - size * 0.5f, cy + size * 0.2f + shadowDown,
+                cx + size * 0.5f, cy + size * 0.8f + shadowDown,
+                paint);
 
         onDraw(canvas, offsetX, offsetY);
 
@@ -119,25 +123,38 @@ public abstract class Character {
         namePaint.setTextSize(14 * scale);
         namePaint.setTextAlign(Paint.Align.CENTER);
 
+        float nameDown = getNameYShift();
+        float nameBaseline = cy + 45 * scale + nameDown;
+
         // Add shadow for better visibility
         namePaint.setColor(Color.BLACK);
         namePaint.setStyle(Paint.Style.FILL);
-        canvas.drawText(name, cx + 1, cy + 45 * scale + 1, namePaint);
+        canvas.drawText(name, cx + 1, nameBaseline + 1, namePaint);
 
         // Draw name with color
         namePaint.setColor(Color.WHITE);
-        canvas.drawText(name, cx, cy + 45 * scale, namePaint);
+        canvas.drawText(name, cx, nameBaseline, namePaint);
 
         String subtitle = getSubtitleLine();
         if (subtitle != null && !subtitle.isEmpty()) {
             float subSize = 13.5f * scale;
-            float subY = cy + 45 * scale + 14 * scale;
+            float subY = nameBaseline + 14 * scale;
             namePaint.setTextSize(subSize);
             namePaint.setColor(Color.BLACK);
             canvas.drawText(subtitle, cx + 1, subY + 1, namePaint);
             namePaint.setColor(getSubtitleColor());
             canvas.drawText(subtitle, cx, subY, namePaint);
         }
+    }
+
+    /** 脚底椭圆阴影额外下移（与模型脚点对齐） */
+    protected float getGroundShadowYShift() {
+        return 0f;
+    }
+
+    /** 名称、称号整体额外下移 */
+    protected float getNameYShift() {
+        return 0f;
     }
 
     protected String getSubtitleLine() {

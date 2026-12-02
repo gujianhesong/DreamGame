@@ -1020,30 +1020,8 @@ public class GameUI {
                     dpadPointerId = pointerId; // Lock this pointer to D-pad
                     handled = true;
 
-                    // Calculate initial direction
-                    float dx = x - dpadBounds.centerX();
-                    float dy = y - dpadBounds.centerY();
-
-                    int direction;
-                    GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
-
-                    if (Math.abs(dx) > Math.abs(dy)) {
-                        if (dx > 0) {
-                            direction = 3; // Right
-                            GameEngine.getInstance().updatePlayerDirection(false, false, false, true);
-                        } else {
-                            direction = 2; // Left
-                            GameEngine.getInstance().updatePlayerDirection(false, false, true, false);
-                        }
-                    } else {
-                        if (dy > 0) {
-                            direction = 0; // Down
-                            GameEngine.getInstance().updatePlayerDirection(false, true, false, false);
-                        } else {
-                            direction = 1; // Up
-                            GameEngine.getInstance().updatePlayerDirection(true, false, false, false);
-                        }
-                    }
+                    applyDpadDirection(x, y);
+                    int direction = dpadDominantDirection(x, y);
 
                     // Check for double-tap dash trigger
                     long currentTime = System.currentTimeMillis();
@@ -1064,24 +1042,7 @@ public class GameUI {
                 if (dpadPointerId != null && pointerId == dpadPointerId) {
                     handled = true;
 
-                    float dx = x - dpadBounds.centerX();
-                    float dy = y - dpadBounds.centerY();
-
-                    GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
-
-                    if (Math.abs(dx) > Math.abs(dy)) {
-                        if (dx > 0) {
-                            GameEngine.getInstance().updatePlayerDirection(false, false, false, true);
-                        } else {
-                            GameEngine.getInstance().updatePlayerDirection(false, false, true, false);
-                        }
-                    } else {
-                        if (dy > 0) {
-                            GameEngine.getInstance().updatePlayerDirection(false, true, false, false);
-                        } else {
-                            GameEngine.getInstance().updatePlayerDirection(true, false, false, false);
-                        }
-                    }
+                    applyDpadDirection(x, y);
                 }
                 break;
 
@@ -1929,6 +1890,35 @@ public class GameUI {
         float dx = px - centerX;
         float dy = py - centerY;
         return (dx * dx + dy * dy) <= (radius * radius);
+    }
+
+    /** 方向键：四向 + 斜向（扇区同时触发两轴） */
+    private void applyDpadDirection(float touchX, float touchY) {
+        float cx = dpadBounds.centerX();
+        float cy = dpadBounds.centerY();
+        float dx = touchX - cx;
+        float dy = touchY - cy;
+        float radius = dpadBounds.width() / 2f;
+        if (dx * dx + dy * dy < radius * radius * 0.08f) {
+            GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
+            return;
+        }
+        float thresh = radius * 0.32f;
+        boolean up = dy < -thresh;
+        boolean down = dy > thresh;
+        boolean left = dx < -thresh;
+        boolean right = dx > thresh;
+        GameEngine.getInstance().updatePlayerDirection(up, down, left, right);
+    }
+
+    /** 冲刺双击仍用主方向（上下左右之一） */
+    private int dpadDominantDirection(float touchX, float touchY) {
+        float dx = touchX - dpadBounds.centerX();
+        float dy = touchY - dpadBounds.centerY();
+        if (Math.abs(dx) > Math.abs(dy)) {
+            return dx > 0 ? 3 : 2;
+        }
+        return dy > 0 ? 0 : 1;
     }
 
     private boolean isInCircle(float x, float y, float centerX, float centerY, float radius) {

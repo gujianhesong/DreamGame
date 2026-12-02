@@ -144,6 +144,16 @@ public class Player extends Character {
     }
 
     @Override
+    protected float getGroundShadowYShift() {
+        return 14f;
+    }
+
+    @Override
+    protected float getNameYShift() {
+        return 12f;
+    }
+
+    @Override
     public void onDraw(Canvas canvas, int offsetX, int offsetY) {
         if (renderer != null) {
             renderer.draw(canvas, offsetX, offsetY);
@@ -248,25 +258,32 @@ public class Player extends Character {
         }
         float moveAmount = (200 + speed * 0.7f) * deltaSeconds * speedRatio;
 
+        float dirX = 0f;
+        float dirY = 0f;
         if (movingLeft) {
-            newX -= moveAmount;
-            isMoving = true;
-            facingDirection = 2;
+            dirX -= 1f;
         }
         if (movingRight) {
-            newX += moveAmount;
-            isMoving = true;
-            facingDirection = 3;
+            dirX += 1f;
         }
         if (movingUp) {
-            newY -= moveAmount;
-            isMoving = true;
-            facingDirection = 1;
+            dirY -= 1f;
         }
         if (movingDown) {
-            newY += moveAmount;
+            dirY += 1f;
+        }
+        float dirLen = (float) Math.hypot(dirX, dirY);
+        if (dirLen > 0.01f) {
+            dirX /= dirLen;
+            dirY /= dirLen;
+            newX += dirX * moveAmount;
+            newY += dirY * moveAmount;
             isMoving = true;
-            facingDirection = 0;
+            if (Math.abs(dirX) > Math.abs(dirY)) {
+                facingDirection = dirX > 0 ? 3 : 2;
+            } else {
+                facingDirection = dirY > 0 ? 0 : 1;
+            }
         }
 
         // Debug logging
@@ -656,8 +673,8 @@ public class Player extends Character {
             if (magicSpeedRatio > 0) {
                 magicCooldown = (int) (magicCooldown * (1f - magicSpeedRatio));
             }
-            if (skillType == SkillType.MAIN_SwordQi && magicCooldown < 600L) {
-                magicCooldown = 600L;
+            if (skillType == SkillType.MAIN_SwordQi && magicCooldown < 300L) {
+                magicCooldown = 300L;
             }
         }
         long elapsed = Math.max(0, currentTime - lastMagicTime);
@@ -1362,6 +1379,40 @@ public class Player extends Character {
             facingDirection = dx > 0 ? 3 : 2;
         } else {
             facingDirection = dy > 0 ? 0 : 1;
+        }
+    }
+
+    /**
+     * 施法瞄准单位向量：斜向移动时保留斜角；静止时按面朝四向。
+     */
+    public float[] getAimDirectionUnit() {
+        float dirX = 0f;
+        float dirY = 0f;
+        if (movingLeft) {
+            dirX -= 1f;
+        }
+        if (movingRight) {
+            dirX += 1f;
+        }
+        if (movingUp) {
+            dirY -= 1f;
+        }
+        if (movingDown) {
+            dirY += 1f;
+        }
+        float len = (float) Math.hypot(dirX, dirY);
+        if (len > 0.01f) {
+            return new float[]{dirX / len, dirY / len};
+        }
+        switch (facingDirection) {
+            case 1:
+                return new float[]{0f, -1f};
+            case 2:
+                return new float[]{-1f, 0f};
+            case 3:
+                return new float[]{1f, 0f};
+            default:
+                return new float[]{0f, 1f};
         }
     }
 

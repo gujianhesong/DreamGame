@@ -1357,4 +1357,45 @@ public class PlayerRenderer {
         }
         paint.setStrokeWidth(1);
     }
+
+    /**
+     * 冲浪小游戏专用：冲浪板 + 面朝上角色（往屏幕上方）。
+     *
+     * @param steer -1=左倾, 0, 1=右倾
+     */
+    public void drawSurfingMini(Canvas canvas, float screenX, float screenY, int steer, boolean moving) {
+        Paint paint = new Paint();
+        paint.setAntiAlias(true);
+        float scale = player.getSize() / 40f * 0.82f;
+        long t = System.currentTimeMillis();
+        float bob = (float) Math.sin(t / 180.0) * 2.2f * scale;
+        float leanX = steer * 5f * scale;
+
+        // 竖向冲浪板（窄长、尖头朝上，与冲刺方向一致）
+        float boardW = 16f * scale;
+        float boardTop = screenY - 18f * scale;
+        float boardBot = screenY + 42f * scale;
+        float bx = screenX + leanX * 0.4f;
+        float boardL = bx - boardW * 0.5f;
+        float boardR = bx + boardW * 0.5f;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.rgb(205, 125, 65));
+        canvas.drawRoundRect(boardL, boardTop, boardR, boardBot, boardW * 0.45f, boardW * 0.45f, paint);
+        paint.setColor(Color.argb(210, 80, 200, 245));
+        canvas.drawRoundRect(boardL + 3f * scale, boardTop + 8f * scale,
+                boardR - 3f * scale, boardBot - 6f * scale, boardW * 0.35f, boardW * 0.35f, paint);
+        paint.setColor(Color.rgb(255, 240, 200));
+        float tipY = boardTop - 4f * scale;
+        Path nose = new Path();
+        nose.moveTo(bx, tipY);
+        nose.lineTo(bx - boardW * 0.35f, boardTop + 6f * scale);
+        nose.lineTo(bx + boardW * 0.35f, boardTop + 6f * scale);
+        nose.close();
+        canvas.drawPath(nose, paint);
+
+        float legOffset = moving ? (float) Math.sin(t / 130.0) * 2.5f * scale : 0f;
+        float armSwing = (float) Math.sin(t / 150.0) * 3f * scale;
+        drawFacingUp(canvas, paint, bx, screenY - 10f * scale + bob, scale,
+                bob, legOffset, armSwing, 1f, moving, false, 0f);
+    }
 }

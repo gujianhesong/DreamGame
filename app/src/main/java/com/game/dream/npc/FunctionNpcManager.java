@@ -15,6 +15,7 @@ import com.game.dream.system.MapSystem;
 import com.game.dream.system.Pet;
 import com.game.dream.system.PetSystem;
 import com.game.dream.system.RingTossSystem;
+import com.game.dream.system.SurfRideSystem;
 import com.game.dream.system.RoleSystem;
 import com.game.dream.system.TitleSystem;
 import com.game.dream.ui.DialogBox;
@@ -278,6 +279,10 @@ public class FunctionNpcManager {
                         }
                     }
                 });
+                return true;
+            }
+            case 100308: {
+                handleSurfRideInstructor(npc);
                 return true;
             }
             case 100306: {
@@ -587,6 +592,31 @@ public class FunctionNpcManager {
                 GameEngine.getInstance().showDialog(npc.getName(), "好了，少侠已经完全恢复了");
             }
         });
+    }
+
+    private void handleSurfRideInstructor(Npc npc) {
+        GameEngine.getInstance().showDialog(npc.getName(),
+                "浪花正甜！出海冲一波：躲礁石、头顶章鱼吐的泡泡，鲨鱼能躲也能用剑气砍。"
+                        + "一局最长三柱香（180秒），五颗心撞没就没了。入场 "
+                        + SurfRideSystem.ENTRY_FEE + " 银，海上的金币宝箱捡到就入账。",
+                Arrays.asList("开赛（" + SurfRideSystem.ENTRY_FEE + " 银）", "改日再来"),
+                new DialogBox.DialogListener() {
+                    @Override
+                    public void onOptionSelected(int optionIndex) {
+                        if (optionIndex != 0) {
+                            return;
+                        }
+                        if (!SurfRideSystem.getInstance().canAffordEntry()) {
+                            GameEngine.getInstance().showCenterToast(
+                                    "银两不足，需要 " + SurfRideSystem.ENTRY_FEE + " 银。", 2200);
+                            return;
+                        }
+                        if (!SurfRideSystem.getInstance().payEntry()) {
+                            return;
+                        }
+                        GameEngine.getInstance().showSurfRideOverlay();
+                    }
+                });
     }
 
     private void handleRingTossStall(Npc npc) {

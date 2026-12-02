@@ -478,6 +478,32 @@ public class SkillSystem {
         return skillStartInfo;
     }
 
+    /**
+     * 海上冲浪小游戏：检验冷却、武器与技能等级；本玩法不耗蓝。
+     * @return 剑气技能等级，失败返回 0
+     */
+    public int tryCastSwordQiForSurfOverlay() {
+        SkillInfo skill = getPlayerSkill(SkillType.MAIN_SwordQi);
+        if (skill == null || skill.getLevel() < 1) {
+            GameEngine.getInstance().showCenterToast("尚未学会剑气", 1200);
+            return 0;
+        }
+        Player player = GameEngine.getInstance().getPlayer();
+        if (player == null) {
+            return 0;
+        }
+        long now = System.currentTimeMillis();
+        if (now - player.getLastMagicTime(SkillType.MAIN_SwordQi) < skill.getCooldownMillis()) {
+            return 0;
+        }
+        if (ItemSystem.getInstance().getEquippedItem(EquipmentItem.Slot.WEAPON) == null) {
+            GameEngine.getInstance().showCenterToast("未装备武器，无法使用剑气", 1500);
+            return 0;
+        }
+        player.setLastMagicTime(SkillType.MAIN_SwordQi, now);
+        return skill.getLevel();
+    }
+
     private float[] aimSwordQi(Player player, float range) {
         float[] aimDir = player.getAimDirectionUnit();
         float fx = aimDir[0];

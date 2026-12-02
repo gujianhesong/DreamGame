@@ -269,6 +269,7 @@ public class NpcSystem {
                 npcList.add(new Npc(100301, "东海驿丞", NpcType.STATION_MASTER, 3000, 4800));
                 npcList.add(new Npc(100287, "东海舵公", NpcType.BOATMAN, 4500, 5000));
                 npcList.add(new Npc(100306, "虾兵", NpcType.SOLDIER, 7000, 5000));
+                npcList.add(new Npc(100308, "冲浪教头·浪奔", NpcType.MERCHANT, 7200, 4600));
                 npcList.add(new AnimalNpc(100302, "大公鸡", NpcType.CHICKEN, 1200, 4200));
                 npcList.add(new AnimalNpc(100303, "旺财", NpcType.DOG, 800, 5500));
                 npcList.add(new AnimalNpc(100304, "小鸭子", NpcType.DUCK, 5000, 5200));

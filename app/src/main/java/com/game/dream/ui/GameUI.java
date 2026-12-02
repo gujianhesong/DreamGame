@@ -5,6 +5,7 @@ import static com.game.dream.common.Constants.TILE_SIZE;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.MotionEvent;
@@ -79,6 +80,7 @@ public class GameUI {
     private GuzhengOverlay guzhengOverlay;
     private KeyboardOverlay keyboardOverlay;
     private RingTossOverlay ringTossOverlay;
+    private SurfRideOverlay surfRideOverlay;
     private com.game.dream.panel.TitlePanel titlePanel;
     private float lastTitlePanelTouchY = 0;
 
@@ -96,6 +98,10 @@ public class GameUI {
     private List<Rect> skillButtons = new ArrayList<>();
     private Rect switchPageButton;
     private static final int MAX_SKILL_SLOTS = 5;
+    /** 冲浪剑气钮相对普通技能键的放大倍数 */
+    private static final float SURF_SWORD_QI_SCALE = 1.55f;
+    /** 冲浪时左右转向圆盘相对 D-pad 的下移像素 */
+    private static final float SURF_STEER_OFFSET_Y = 58f;
 
     private Rect roleInfoButton;
     private Rect equipmentButton;
@@ -208,6 +214,7 @@ public class GameUI {
         guzhengOverlay = new GuzhengOverlay();
         keyboardOverlay = new KeyboardOverlay();
         ringTossOverlay = new RingTossOverlay();
+        surfRideOverlay = new SurfRideOverlay();
         titlePanel = new com.game.dream.panel.TitlePanel();
 
         // Initialize message panel
@@ -276,11 +283,18 @@ public class GameUI {
         if (ringTossOverlay != null) {
             ringTossOverlay.update();
         }
+        if (surfRideOverlay != null) {
+            surfRideOverlay.update();
+        }
     }
 
     public void setScreenSize(int width, int height) {
         screenWidth = width;
         screenHeight = height;
+
+        if (surfRideOverlay != null) {
+            surfRideOverlay.setScreenSize(width, height);
+        }
 
         // Initialize control buttons
         initControlButtons();
@@ -688,6 +702,10 @@ public class GameUI {
         if (ringTossOverlay != null && ringTossOverlay.isVisible()) {
             ringTossOverlay.draw(canvas);
         }
+        if (surfRideOverlay != null && surfRideOverlay.isVisible()) {
+            surfRideOverlay.draw(canvas);
+            drawSurfRideControls(canvas);
+        }
         if (titlePanel != null && titlePanel.isVisible()) {
             titlePanel.draw(canvas);
         }
@@ -773,6 +791,11 @@ public class GameUI {
         if (ringTossOverlay != null && ringTossOverlay.isVisible()) {
             ringTossOverlay.handleTouch(event);
             return true;
+        }
+        if (surfRideOverlay != null && surfRideOverlay.isVisible()) {
+            if (surfRideOverlay.handleTouch(event)) {
+                return true;
+            }
         }
         if (titlePanel != null && titlePanel.isVisible()) {
             if (action == MotionEvent.ACTION_DOWN) {
@@ -1016,7 +1039,7 @@ public class GameUI {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
                 // Check if this pointer started on D-pad
-                if (isInCircle(x, y, dpadBounds.centerX(), dpadBounds.centerY(), dpadBounds.width() / 2)) {
+                if (hitSteerPadAt(x, y)) {
                     dpadPointerId = pointerId; // Lock this pointer to D-pad
                     handled = true;
 
@@ -1025,24 +1048,29 @@ public class GameUI {
 
                     // Check for double-tap dash trigger
                     long currentTime = System.currentTimeMillis();
-                    if (direction == lastDpadTapDirection && (currentTime - lastDpadTapTime) < DOUBLE_TAP_WINDOW) {
-                        // Double-tap detected - trigger dash!
-                        GameEngine.getInstance().triggerPlayerDash(direction);
-                        lastDpadTapDirection = -1;
-                        lastDpadTapTime = 0;
-                    } else {
-                        lastDpadTapDirection = direction;
-                        lastDpadTapTime = currentTime;
+                    if (surfRideOverlay == null || !surfRideOverlay.isPlaying()) {
+                        if (direction == lastDpadTapDirection && (currentTime - lastDpadTapTime) < DOUBLE_TAP_WINDOW) {
+                            GameEngine.getInstance().triggerPlayerDash(direction);
+                            lastDpadTapDirection = -1;
+                            lastDpadTapTime = 0;
+                        } else {
+                            lastDpadTapDirection = direction;
+                            lastDpadTapTime = currentTime;
+                        }
                     }
                 }
                 break;
 
             case MotionEvent.ACTION_MOVE:
-                // If this is the D-pad pointer, update direction regardless of position
-                if (dpadPointerId != null && pointerId == dpadPointerId) {
-                    handled = true;
-
-                    applyDpadDirection(x, y);
+                // 冲浪转向：手指按住后滑出圆盘仍跟手；以转向盘竖直中线分左右
+                if (dpadPointerId != null) {
+                    for (int i = 0; i < event.getPointerCount(); i++) {
+                        if (event.getPointerId(i) == dpadPointerId) {
+                            handled = true;
+                            applyDpadDirection(event.getX(i), event.getY(i));
+                            break;
+                        }
+                    }
                 }
                 break;
 
@@ -1051,14 +1079,22 @@ public class GameUI {
                 // If this is the D-pad pointer, release it
                 if (dpadPointerId != null && pointerId == dpadPointerId) {
                     dpadPointerId = null; // Release the lock
-                    GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
+                    if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+                        surfRideOverlay.applyDpad(false, false);
+                    } else {
+                        GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
+                    }
                 }
                 break;
 
             case MotionEvent.ACTION_CANCEL:
                 // Cancel all input
                 dpadPointerId = null;
-                GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
+                if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+                    surfRideOverlay.applyDpad(false, false);
+                } else {
+                    GameEngine.getInstance().updatePlayerDirection(false, false, false, false);
+                }
                 break;
         }
 
@@ -1113,15 +1149,29 @@ public class GameUI {
                 List<Rect> skillBtns = skillButtons;
                 for (int index = 0; index < skillBtns.size(); index++) {
                     Rect skillBtn = skillBtns.get(index);
-                    if (isPointInCircle(x, y, skillBtn.centerX(), skillBtn.centerY(), skillBtn.width() / 2)) {
+                    boolean onSkill;
+                    if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+                        Rect swordOnly = findSurfSwordQiButtonRect();
+                        if (swordOnly == null || skillBtn != swordOnly) {
+                            continue;
+                        }
+                        onSkill = hitSurfSwordQiButton(x, y, swordOnly);
+                    } else {
+                        onSkill = isPointInCircle(x, y, skillBtn.centerX(), skillBtn.centerY(), skillBtn.width() / 2);
+                    }
+                    if (onSkill) {
                         magicAttackPressed = true;
                         handled = true;
 
-                        int finalIndex = SkillSystem.getInstance().getSkillIndex(index);
-                        List<SkillInfo> equipped = SkillSystem.getInstance().getEquippedActiveSkills();
-                        if (finalIndex < equipped.size()) {
-                            //触发法术
-                            GameEngine.getInstance().doCasterAction(equipped.get(finalIndex));
+                        if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+                            surfRideOverlay.trySwordQiFromSkillButton();
+                        } else {
+                            int finalIndex = SkillSystem.getInstance().getSkillIndex(index);
+                            List<SkillInfo> equipped = SkillSystem.getInstance().getEquippedActiveSkills();
+                            if (finalIndex < equipped.size()) {
+                                //触发法术
+                                GameEngine.getInstance().doCasterAction(equipped.get(finalIndex));
+                            }
                         }
                     }
                 }
@@ -1200,6 +1250,10 @@ public class GameUI {
                     }
                 }
                 break;
+        }
+
+        if (surfRideOverlay != null && surfRideOverlay.isVisible()) {
+            return true;
         }
 
         return handled;
@@ -1373,8 +1427,119 @@ public class GameUI {
         paint.clearShadowLayer();
     }
 
+    /** 冲浪期间：一大圆左右两半转向 + 剑气键。 */
+    private void drawSurfRideControls(Canvas canvas) {
+        if (dpadBounds == null || surfRideOverlay == null) {
+            return;
+        }
+        Paint paint = new Paint();
+        paint.setAntiAlias(true);
+        float cx = surfSteerCenterX();
+        float cy = surfSteerCenterY();
+        float padR = surfSteerRadius();
+
+        boolean pressL = surfRideOverlay.isMoveLeft();
+        boolean pressR = surfRideOverlay.isMoveRight();
+
+        RectF oval = new RectF(cx - padR, cy - padR, cx + padR, cy + padR);
+        Path leftHalf = new Path();
+        leftHalf.moveTo(cx, cy);
+        leftHalf.arcTo(oval, 90f, 180f);
+        leftHalf.close();
+        Path rightHalf = new Path();
+        rightHalf.moveTo(cx, cy);
+        rightHalf.arcTo(oval, 270f, 180f);
+        rightHalf.close();
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(pressL ? Color.argb(210, 55, 130, 210) : Color.argb(150, 35, 80, 150));
+        canvas.drawPath(leftHalf, paint);
+        paint.setColor(pressR ? Color.argb(210, 55, 130, 210) : Color.argb(150, 35, 80, 150));
+        canvas.drawPath(rightHalf, paint);
+
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(3);
+        paint.setColor(Color.WHITE);
+        canvas.drawCircle(cx, cy, padR, paint);
+        canvas.drawLine(cx, cy - padR, cx, cy + padR, paint);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(padR * 0.42f);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setColor(Color.WHITE);
+        canvas.drawText("◀", cx - padR * 0.42f, cy + padR * 0.14f, paint);
+        canvas.drawText("▶", cx + padR * 0.42f, cy + padR * 0.14f, paint);
+
+        Rect swordBtn = findSurfSwordQiButtonRect();
+        Rect swordVis = surfSwordQiVisualRect(swordBtn);
+        if (swordVis != null) {
+            float rcx = swordVis.centerX();
+            float rcy = swordVis.centerY();
+            float rr = swordVis.width() / 2f;
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(88, 90, 170, 70));
+            canvas.drawCircle(rcx, rcy, rr, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(3);
+            paint.setColor(Color.argb(130, 255, 255, 255));
+            canvas.drawCircle(rcx, rcy, rr, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextSize(Math.max(28f, rr * 0.42f));
+            paint.setColor(Color.argb(210, 255, 255, 255));
+            canvas.drawText("剑气", rcx, rcy + rr * 0.12f, paint);
+            Player pl = GameEngine.getInstance().getPlayer();
+            if (pl != null) {
+                float cd = pl.getMagicCooldownProgress(com.game.dream.enums.SkillType.MAIN_SwordQi);
+                if (cd < 1f) {
+                    drawCircularCooldown(canvas, swordVis, cd);
+                }
+            }
+        }
+    }
+
+    private Rect surfSwordQiVisualRect(Rect base) {
+        if (base == null) {
+            return null;
+        }
+        int cx = base.centerX();
+        int cy = base.centerY();
+        int r = Math.round(base.width() / 2f * SURF_SWORD_QI_SCALE);
+        return new Rect(cx - r, cy - r, cx + r, cy + r);
+    }
+
+    private boolean hitSurfSwordQiButton(float x, float y, Rect base) {
+        Rect vis = surfSwordQiVisualRect(base);
+        if (vis == null) {
+            return false;
+        }
+        return isPointInCircle(x, y, vis.centerX(), vis.centerY(), vis.width() / 2f);
+    }
+
+    /** 在当前技能页中查找剑气按钮区域；若未装备则放在第一个法术键位。 */
+    private Rect findSurfSwordQiButtonRect() {
+        List<SkillInfo> page = SkillSystem.getInstance().getCurrentPageSkills();
+        List<Rect> buttons = skillButtons;
+        if (buttons == null || buttons.isEmpty()) {
+            return null;
+        }
+        for (int i = 0; i < Math.min(MAX_SKILL_SLOTS, buttons.size()); i++) {
+            if (i < page.size() && page.get(i).getSkillType() == com.game.dream.enums.SkillType.MAIN_SwordQi) {
+                return buttons.get(i);
+            }
+        }
+        for (int i = 0; i < Math.min(MAX_SKILL_SLOTS, buttons.size()); i++) {
+            if (i < page.size() && page.get(i).getLevel() > 0) {
+                return buttons.get(i);
+            }
+        }
+        return buttons.get(0);
+    }
+
     private void drawControls(Canvas canvas) {
         if (dpadBounds == null) return; // 控制按钮未初始化
+        if (surfRideOverlay != null && surfRideOverlay.isVisible()) {
+            return;
+        }
 
         Paint paint = new Paint();
         paint.setAntiAlias(true);
@@ -1877,6 +2042,21 @@ public class GameUI {
         }
     }
 
+    public void showSurfRideOverlay() {
+        if (currentDialog != null && currentDialog.isVisible()) {
+            currentDialog.hide();
+        }
+        if (surfRideOverlay != null) {
+            surfRideOverlay.setScreenSize(screenWidth, screenHeight);
+            surfRideOverlay.show();
+        }
+    }
+
+    /** 冲浪 Overlay 显示期间冻结主世界（含结算画面）。 */
+    public boolean isSurfRideActive() {
+        return surfRideOverlay != null && surfRideOverlay.isVisible();
+    }
+
     public void showTitlePanel() {
         if (titlePanel != null) {
             titlePanel.show();
@@ -1892,8 +2072,59 @@ public class GameUI {
         return (dx * dx + dy * dy) <= (radius * radius);
     }
 
+    private float surfSteerCenterX() {
+        return dpadBounds.centerX();
+    }
+
+    private float surfSteerCenterY() {
+        return dpadBounds.centerY() + SURF_STEER_OFFSET_Y;
+    }
+
+    private float surfSteerRadius() {
+        return dpadBounds.width() / 2f;
+    }
+
+    private boolean hitSteerPadAt(float x, float y) {
+        if (dpadBounds == null) {
+            return false;
+        }
+        if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+            float cx = surfSteerCenterX();
+            float cy = surfSteerCenterY();
+            float r = surfSteerRadius();
+            if (!isInCircle(x, y, cx, cy, r)) {
+                return false;
+            }
+            // 圆盘内仅左右半区起效（与 ◀ / ▶ 一致），正中细条不算起手
+            float dead = r * 0.06f;
+            return Math.abs(x - cx) >= dead;
+        }
+        return isInCircle(x, y, dpadBounds.centerX(), dpadBounds.centerY(), dpadBounds.width() / 2);
+    }
+
+    /** 冲浪：大圆左半/右半；按住后滑出圆盘仍按相对中线的左右判向。 */
+    private void applySurfSteerFromTouch(float touchX, float touchY) {
+        if (surfRideOverlay == null || !surfRideOverlay.isPlaying() || dpadBounds == null) {
+            return;
+        }
+        float cx = surfSteerCenterX();
+        float r = surfSteerRadius();
+        float dead = r * 0.06f;
+        if (Math.abs(touchX - cx) < dead) {
+            surfRideOverlay.applyDpad(false, false);
+        } else if (touchX < cx) {
+            surfRideOverlay.applyDpad(true, false);
+        } else {
+            surfRideOverlay.applyDpad(false, true);
+        }
+    }
+
     /** 方向键：四向 + 斜向（扇区同时触发两轴） */
     private void applyDpadDirection(float touchX, float touchY) {
+        if (surfRideOverlay != null && surfRideOverlay.isPlaying()) {
+            applySurfSteerFromTouch(touchX, touchY);
+            return;
+        }
         float cx = dpadBounds.centerX();
         float cy = dpadBounds.centerY();
         float dx = touchX - cx;

@@ -160,6 +160,13 @@ public class Player extends Character {
         }
     }
 
+    /** 冲浪小游戏：在屏幕坐标绘制冲浪姿态。 */
+    public void drawSurfingPose(Canvas canvas, float screenX, float screenY, int steer, boolean moving) {
+        if (renderer != null) {
+            renderer.drawSurfingMini(canvas, screenX, screenY, steer, moving);
+        }
+    }
+
     private List<Enemy> combatEnemies;
 
     public void update(int[][] map, int mapWidth, int mapHeight, int tileSize, long deltaTime, List<Enemy> worldEnemies) {

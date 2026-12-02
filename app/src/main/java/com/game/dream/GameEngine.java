@@ -390,6 +390,29 @@ public class GameEngine {
         }
         lastUpdateTime = currentTime;
 
+        if (gameUI != null && gameUI.isSurfRideActive()) {
+            if (gameUI != null) {
+                gameUI.update();
+            }
+            if (damageNumbers != null) {
+                for (int i = damageNumbers.size() - 1; i >= 0; i--) {
+                    damageNumbers.get(i).update(deltaTime);
+                    if (!damageNumbers.get(i).isActive()) {
+                        damageNumbers.remove(i);
+                    }
+                }
+            }
+            if (floatingTexts != null) {
+                for (int i = floatingTexts.size() - 1; i >= 0; i--) {
+                    floatingTexts.get(i).update(deltaTime);
+                    if (!floatingTexts.get(i).isActive()) {
+                        floatingTexts.remove(i);
+                    }
+                }
+            }
+            return;
+        }
+
         tickWorldMapNavigation(deltaTime);
 
         // Update player movement (pass deltaTime)
@@ -2471,6 +2494,12 @@ public class GameEngine {
     public void showRingTossOverlay() {
         if (gameUI != null) {
             gameUI.showRingTossOverlay();
+        }
+    }
+
+    public void showSurfRideOverlay() {
+        if (gameUI != null) {
+            gameUI.showSurfRideOverlay();
         }
     }
 

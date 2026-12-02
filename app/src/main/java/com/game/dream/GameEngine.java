@@ -1142,7 +1142,7 @@ public class GameEngine {
                     int newLevel = RoleSystem.getInstance().getRoleInfo().getLevel();
                     RoleSystem.getInstance().addMoney(enemy.getMoneyReward());
 
-                    // 战宠参战经验: 出战且未重伤的战宠在附近时, 获得该怪一半经验
+                    // 战宠经验: 出战且在附近得一半; 花名册其余未重伤战宠得 30%(休整练功)
                     Pet expPet = PetSystem.getInstance().getActivePet();
                     if (expPet != null && !expPet.isDowned()) {
                         Enemy expPetBody = expPet.getEntity();
@@ -1165,6 +1165,20 @@ public class GameEngine {
                                     ));
                                 }
                             }
+                        }
+                    }
+                    int restExp = Math.max(1, Math.round(expReward * PetSystem.REST_EXP_RATIO));
+                    for (Pet bench : PetSystem.getInstance().getRoster()) {
+                        if (bench == expPet || bench.isDowned()) {
+                            continue;
+                        }
+                        boolean benchLeveled = PetSystem.getInstance().addExp(bench, restExp);
+                        if (benchLeveled && player != null) {
+                            floatingTexts.add(new FloatingText(
+                                    player.getX(), player.getY() - 100,
+                                    "「" + bench.getName() + "」升级 Lv." + bench.getLevel(),
+                                    FloatingText.Type.LEVEL_UP
+                            ));
                         }
                     }
 

@@ -38,7 +38,7 @@ public class PetSystem {
     /** 战宠花名册起始上限。 */
     public static final int BASE_MAX_ROSTER = 6;
     /** 每达到一个等级阶梯增加的槽位数。 */
-    public static final int ROSTER_BONUS_PER_TIER = 2;
+    public static final int ROSTER_BONUS_PER_TIER = 1;
     /** 每多少玩家等级提升一个阶梯。 */
     public static final int ROSTER_LEVEL_STEP = 10;
     public static final float CAPTURE_HP_THRESHOLD = 0.40f;
@@ -47,6 +47,8 @@ public class PetSystem {
     public static final long CAPTURE_FAIL_LOCK_MS = 4000;
     /** 捕捉失败回复最大气血的比例。 */
     public static final float CAPTURE_FAIL_HEAL_RATIO = 0.20f;
+    /** 未出战战宠击杀怪物时获得的经验比例(相对怪物全额经验)。 */
+    public static final float REST_EXP_RATIO = 0.30f;
 
     /**
      * 各物种的捕捉起始等级: 越强力的物种起始等级越高, 使其被捕捉时即处于对应强度 tier,
@@ -88,7 +90,7 @@ public class PetSystem {
 
     /**
      * 当前花名册上限: 起始 {@link #BASE_MAX_ROSTER} 只，玩家每 {@link #ROSTER_LEVEL_STEP} 级
-     * 额外增加 {@link #ROSTER_BONUS_PER_TIER} 只(如 10 级=8, 20 级=10, 依此类推)。
+     * 额外增加 {@link #ROSTER_BONUS_PER_TIER} 只(如 10 级=7, 20 级=8, 依此类推)。
      */
     public int getMaxRoster() {
         int playerLevel = 1;
@@ -144,7 +146,7 @@ public class PetSystem {
     /**
      * 削弱后概率捕捉。
      * 规则: 消耗捕捉符; BOSS 不可捕捉; 目标血量需低于 {@link #CAPTURE_HP_THRESHOLD};
-     * 成功率 = 0.15 + (1 - 血量比例) * 0.55，上限 0.90; ELITE 结果再乘 0.4。
+     * 成功率 = 0.15 + (1 - 血量比例) * 0.55，上限 0.90; ELITE 结果再乘 0.2。
      * 失败会让目标短时无法再抓并回复气血。未真正尝试(血量过高/无符等)不扣符。
      */
     public CaptureOutcome tryCapture(Enemy target) {
@@ -176,7 +178,7 @@ public class PetSystem {
             chance = 0.90f;
         }
         if (target.getEnemyLevel() == Enemy.EnemyLevel.ELITE) {
-            chance *= 0.4f;
+            chance *= 0.2f;
         }
         if (Math.random() >= chance) {
             target.applyCaptureFailPenalty(CAPTURE_FAIL_LOCK_MS, CAPTURE_FAIL_HEAL_RATIO);

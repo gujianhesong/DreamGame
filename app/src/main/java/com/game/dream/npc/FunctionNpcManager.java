@@ -801,9 +801,9 @@ public class FunctionNpcManager {
                     Arrays.asList("告辞"), null);
             return;
         }
-        int cost = 500 * roster.size();
+        int cost = 500;
         GameEngine.getInstance().showDialog(npc.getName(),
-                "花名册上共 " + roster.size() + " 只战宠，全部疗伤并解除重伤需" + cost + "金币。",
+                "花名册上共 " + roster.size() + " 只战宠，全部疗伤并解除重伤一口价" + cost + "金币。",
                 Arrays.asList("全部疗伤", "不了"),
                 new DialogBox.DialogListener() {
                     @Override

@@ -81,6 +81,7 @@ public class GameUI {
     private KeyboardOverlay keyboardOverlay;
     private RingTossOverlay ringTossOverlay;
     private SurfRideOverlay surfRideOverlay;
+    private GhostPathTrialOverlay ghostPathTrialOverlay;
     private com.game.dream.panel.TitlePanel titlePanel;
     private float lastTitlePanelTouchY = 0;
 
@@ -215,6 +216,7 @@ public class GameUI {
         keyboardOverlay = new KeyboardOverlay();
         ringTossOverlay = new RingTossOverlay();
         surfRideOverlay = new SurfRideOverlay();
+        ghostPathTrialOverlay = new GhostPathTrialOverlay();
         titlePanel = new com.game.dream.panel.TitlePanel();
 
         // Initialize message panel
@@ -286,6 +288,9 @@ public class GameUI {
         if (surfRideOverlay != null) {
             surfRideOverlay.update();
         }
+        if (ghostPathTrialOverlay != null) {
+            ghostPathTrialOverlay.update();
+        }
     }
 
     public void setScreenSize(int width, int height) {
@@ -294,6 +299,9 @@ public class GameUI {
 
         if (surfRideOverlay != null) {
             surfRideOverlay.setScreenSize(width, height);
+        }
+        if (ghostPathTrialOverlay != null) {
+            ghostPathTrialOverlay.setScreenSize(width, height);
         }
 
         // Initialize control buttons
@@ -706,6 +714,9 @@ public class GameUI {
             surfRideOverlay.draw(canvas);
             drawSurfRideControls(canvas);
         }
+        if (ghostPathTrialOverlay != null && ghostPathTrialOverlay.isVisible()) {
+            ghostPathTrialOverlay.draw(canvas);
+        }
         if (titlePanel != null && titlePanel.isVisible()) {
             titlePanel.draw(canvas);
         }
@@ -796,6 +807,10 @@ public class GameUI {
             if (surfRideOverlay.handleTouch(event)) {
                 return true;
             }
+        }
+        if (ghostPathTrialOverlay != null && ghostPathTrialOverlay.isVisible()) {
+            ghostPathTrialOverlay.handleTouch(event);
+            return true;
         }
         if (titlePanel != null && titlePanel.isVisible()) {
             if (action == MotionEvent.ACTION_DOWN) {
@@ -2055,6 +2070,20 @@ public class GameUI {
     /** 冲浪 Overlay 显示期间冻结主世界（含结算画面）。 */
     public boolean isSurfRideActive() {
         return surfRideOverlay != null && surfRideOverlay.isVisible();
+    }
+
+    public void showGhostPathTrialOverlay() {
+        if (currentDialog != null && currentDialog.isVisible()) {
+            currentDialog.hide();
+        }
+        if (ghostPathTrialOverlay != null) {
+            ghostPathTrialOverlay.setScreenSize(screenWidth, screenHeight);
+            ghostPathTrialOverlay.show();
+        }
+    }
+
+    public boolean isGhostPathTrialActive() {
+        return ghostPathTrialOverlay != null && ghostPathTrialOverlay.isVisible();
     }
 
     public void showTitlePanel() {

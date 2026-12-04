@@ -127,4 +127,5 @@ public final class TitleIds {
     public static final String TAOQUAN_GUEST = "taoquan_guest";
     public static final String TAOQUAN_SHARP = "taoquan_sharp";
     public static final String TAOQUAN_RING_KING = "taoquan_ring_king";
+    public static final String GHOST_PATH_PASS = "ghost_path_pass";
 }

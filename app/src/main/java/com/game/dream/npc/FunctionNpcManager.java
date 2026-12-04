@@ -493,14 +493,17 @@ public class FunctionNpcManager {
                 return true;
             }
             case 100540: {
-                //地狱鬼差（地狱迷宫入口）
-                List<String> options = Arrays.asList("闯地狱迷宫", "不了");
-                String message = "阳人休得靠近！此地乃四层炼狱之门，一层黄泉迷径、二层血池炼狱、三层枉死城、四层阎罗殿，入者九死一生。少侠若自认道行深厂，小吾可代为开门……";
+                //地狱鬼差（地狱迷宫入口 + 幽魂道试炼）
+                List<String> options = Arrays.asList("闯地狱迷宫", "幽魂道试炼", "不了");
+                String message = "阳人休得靠近！此地乃四层炼狱之门，一层黄泉迷径、二层血池炼狱、三层枉死城、四层阎罗殿，入者九死一生。"
+                        + "门前尚有幽魂道试炼，过此等跳障法门，阴司方记汝胆魄。少侠若自认道行深厚，小吾可代为开门……";
                 GameEngine.getInstance().showDialog(npc.getName(), message, options, new DialogBox.DialogListener() {
                     @Override
                     public void onOptionSelected(int optionIndex) {
                         if (optionIndex == 0) {
                             GameEngine.getInstance().teleportToMap(MapSystem.MAP_ID_HELL_MAZE_1);
+                        } else if (optionIndex == 1) {
+                            GameEngine.getInstance().showGhostPathTrialOverlay();
                         }
                     }
                 });

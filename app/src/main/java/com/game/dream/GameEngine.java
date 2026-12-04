@@ -390,7 +390,7 @@ public class GameEngine {
         }
         lastUpdateTime = currentTime;
 
-        if (gameUI != null && gameUI.isSurfRideActive()) {
+        if (gameUI != null && (gameUI.isSurfRideActive() || gameUI.isGhostPathTrialActive())) {
             if (gameUI != null) {
                 gameUI.update();
             }
@@ -2500,6 +2500,12 @@ public class GameEngine {
     public void showSurfRideOverlay() {
         if (gameUI != null) {
             gameUI.showSurfRideOverlay();
+        }
+    }
+
+    public void showGhostPathTrialOverlay() {
+        if (gameUI != null) {
+            gameUI.showGhostPathTrialOverlay();
         }
     }
 

@@ -492,4 +492,9 @@ public class TitleSystem {
     public void onUiFlag(String flag) {
         setFlag(flag);
     }
+
+    public void onGhostPathClear() {
+        addCounter(TitleStats.GHOST_PATH_CLEAR, 1);
+        evaluateRules();
+    }
 }

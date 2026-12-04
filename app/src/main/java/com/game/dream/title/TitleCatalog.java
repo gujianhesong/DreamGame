@@ -133,6 +133,7 @@ public final class TitleCatalog {
         r(d(TitleIds.SOUL_GUEST, "幽魂牢客", TitleRarity.FAN, "第一次身死", UnlockRule.builder().counter(TitleStats.DEATHS, 1).build()));
         r(d(TitleIds.RETURN_SOUL, "还魂客", TitleRarity.MING, "黑白无常送还阳", UnlockRule.builder().counter(TitleStats.SOUL_RETURN, 1).build()));
         r(d(TitleIds.MENGPO_NO, "孟婆没请", TitleRarity.MING, "地府对话孟婆", UnlockRule.builder().counter(TitleStats.MENGPO_TALK, 1).build()));
+        r(d(TitleIds.GHOST_PATH_PASS, "魂渡试炼", TitleRarity.MING, "幽魂道试炼通关", UnlockRule.builder().counter(TitleStats.GHOST_PATH_CLEAR, 1).build()));
         r(d(TitleIds.PRISON_BIRD, "笼中雀", TitleRarity.FAN, "幽魂牢静思", UnlockRule.builder().flag("soul_prison").build()));
         r(d(TitleIds.WEST_GHOST, "鬼差熟人", TitleRarity.MING, "夜间寻鬼差", UnlockRule.builder().flag("west_ghost").build()));
         r(d(TitleIds.GHOST_NIGHT, "夜行金陵", TitleRarity.FAN, "金陵夜行", UnlockRule.builder().flag("jinling_night").build()));

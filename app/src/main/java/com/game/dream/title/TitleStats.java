@@ -40,4 +40,5 @@ public final class TitleStats {
     public static final String SOUL_RETURN = "soul_return";
     public static final String CRAFT = "craft_count";
     public static final String LEVEL_PEAK = "level_peak";
+    public static final String GHOST_PATH_CLEAR = "ghost_path_clear";
 }
